@@ -1,0 +1,29 @@
+{
+  "total": 19472,
+  "parts": [
+    {
+      "file": "part-1.json",
+      "count": 5000,
+      "startSeq": 7564,
+      "endSeq": 12563
+    },
+    {
+      "file": "part-2.json",
+      "count": 5000,
+      "startSeq": 12564,
+      "endSeq": 17563
+    },
+    {
+      "file": "part-3.json",
+      "count": 5000,
+      "startSeq": 17564,
+      "endSeq": 22563
+    },
+    {
+      "file": "part-4.json",
+      "count": 4472,
+      "startSeq": 22564,
+      "endSeq": 27035
+    }
+  ]
+}

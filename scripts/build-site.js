@@ -12,18 +12,31 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
-const works = require(path.join(ROOT, 'data', 'works.json'));
+const curatedWorks = require(path.join(ROOT, 'data', 'works.json'));
 const cats = require(path.join(ROOT, 'data', 'categories.json'));
 const facets = require(path.join(ROOT, 'data', 'facets.json'));
 const SEXY_CATEGORY = '性感写真';
 const RELEASE_TAG = 'originals-2026-12-24';
 
+// 读取拆分后的 OpenNana 分片数据（若存在）
+const opennanaIndexPath = path.join(ROOT, 'data', 'opennana', 'index.json');
+let openWorks = [];
+if (fs.existsSync(opennanaIndexPath)) {
+  const openIdx = JSON.parse(fs.readFileSync(opennanaIndexPath, 'utf8'));
+  for (const part of (openIdx.parts || [])) {
+    const pFile = path.join(ROOT, 'data', 'opennana', part.file);
+    if (fs.existsSync(pFile)) openWorks = openWorks.concat(JSON.parse(fs.readFileSync(pFile, 'utf8')));
+  }
+}
+const allWorks = curatedWorks.concat(openWorks);
+
 const CAT_SLUG = {
   '人像写真':'portrait', '动漫二次元':'anime', '海报设计':'poster', '性感写真':'sexy', '随手拍':'snapshot',
-  '插画艺术':'illustration', '其他':'other', '产品电商':'product', '车辆机械':'vehicle', '游戏':'game', '建筑空间':'architecture', '画风图鉴':'styles'
+  '插画艺术':'illustration', '其他':'other', '产品电商':'product', '车辆机械':'vehicle', '游戏':'game',
+  '建筑空间':'architecture', '画风图鉴':'styles', '自然风景':'landscape', '修图编辑':'editing'
 };
+const SHARD_MAX = 800;
 
-// 字典压缩表：消除重复字符串与可推导路径，大幅减小 site/works.js 体积
 const dictIndex = (list, map, val) => {
   if (!val) return -1;
   let idx = map.get(val);
@@ -32,13 +45,56 @@ const dictIndex = (list, map, val) => {
 };
 const catList = cats.categories.map((c) => c.name);
 const catMap = new Map(catList.map((name, i) => [name, i]));
+
+function computeFacetsFor(w, facetKeyList, facetKeyMap) {
+  if (w.category !== SEXY_CATEGORY) return null;
+  const text = [w.title, w.prompt, w.category, w.subcategory, w.keywords || ''].filter(Boolean).join(' ').toLocaleLowerCase();
+  const keys = [];
+  for (const facet of facets) {
+    for (const tag of facet.tags) {
+      if (tag.terms.some((term) => text.includes(term.toLocaleLowerCase()))) {
+        keys.push(dictIndex(facetKeyList, facetKeyMap, facet.key + ':' + tag.key));
+      }
+    }
+  }
+  return keys.length ? keys : null;
+}
+
+// 规划提示词分片：精选原库与 OpenNana 分开分片，支持按来源过滤搜索分片
+const shardSlugByWorkId = new Map();
+const shardPlan = [];
+for (const c of cats.categories) {
+  const slugBase = CAT_SLUG[c.name] || 'cat';
+  const curItems = curatedWorks.filter((w) => w.category === c.name && w.prompt && w.prompt.trim());
+  if (curItems.length) {
+    const parts = Math.max(1, Math.ceil(curItems.length / SHARD_MAX));
+    for (let i = 0; i < parts; i++) {
+      const part = curItems.slice(i * SHARD_MAX, (i + 1) * SHARD_MAX);
+      const slug = parts > 1 ? slugBase + '-' + (i + 1) : slugBase;
+      for (const w of part) shardSlugByWorkId.set(w.id, slug);
+      shardPlan.push({ slug, cat: c.name, count: part.length, source: 'curated', part });
+    }
+  }
+  const onItems = openWorks.filter((w) => w.category === c.name && w.prompt && w.prompt.trim());
+  if (onItems.length) {
+    const parts = Math.max(1, Math.ceil(onItems.length / SHARD_MAX));
+    for (let i = 0; i < parts; i++) {
+      const part = onItems.slice(i * SHARD_MAX, (i + 1) * SHARD_MAX);
+      const slug = parts > 1 ? 'on-' + slugBase + '-' + (i + 1) : 'on-' + slugBase;
+      for (const w of part) shardSlugByWorkId.set(w.id, slug);
+      shardPlan.push({ slug, cat: c.name, count: part.length, source: 'opennana', part });
+    }
+  }
+}
+
+// 1) 首屏轻量包 site/works.js（仅含精选原库 7,563 条，保持 ~525 KB gzip 秒开）
 const subList = [], subMap = new Map();
 const modelList = [], modelMap = new Map();
 const imgExtList = [], imgExtMap = new Map();
 const thumbExtList = [], thumbExtMap = new Map();
 const facetKeyList = [], facetKeyMap = new Map();
 
-const compactRows = works.map((w) => {
+const compactCuratedRows = curatedWorks.map((w) => {
   const promptStr = String(w.prompt || '');
   const hasPrompt = !!promptStr.trim();
   const promptLen = hasPrompt ? promptStr.length : 0;
@@ -48,19 +104,7 @@ const compactRows = works.map((w) => {
   const extras = Array.isArray(w.extraImages) && w.extraImages.length
     ? w.extraImages.map((e) => (e.startsWith('images/extra/') ? e.slice('images/extra/'.length) : e))
     : null;
-  let facetIdxs = null;
-  if (w.category === SEXY_CATEGORY) {
-    const text = [w.title, w.prompt, w.category, w.subcategory].filter(Boolean).join(' ').toLocaleLowerCase();
-    const keys = [];
-    for (const facet of facets) {
-      for (const tag of facet.tags) {
-        if (tag.terms.some((term) => text.includes(term.toLocaleLowerCase()))) {
-          keys.push(dictIndex(facetKeyList, facetKeyMap, facet.key + ':' + tag.key));
-        }
-      }
-    }
-    if (keys.length) facetIdxs = keys;
-  }
+  const facetIdxs = computeFacetsFor(w, facetKeyList, facetKeyMap);
   const styleMeta = (w.titleEn || (w.keys && w.keys.length) || (w.colors && w.colors.length) || w.note)
     ? [w.titleEn || '', Array.isArray(w.keys) ? w.keys : [], Array.isArray(w.colors) ? w.colors : [], w.note || '']
     : null;
@@ -86,33 +130,95 @@ const compactRows = works.map((w) => {
   return row;
 });
 
-const SHARD_MAX = 800;
+// 2) 后台异步扩展包 site/works-opennana.json（URL 公共前缀表 + 字典压缩，不阻塞首屏）
+const URL_PREFIXES = [
+  'https://img.opennana.com/pthumbs/https://img.opennana.com/prompts/assets/',
+  'https://img.opennana.com/pthumbs/prompts/assets/',
+  'https://img.opennana.com/prompts/assets/',
+  'images/opennana/',
+  'https://opennana.com/awesome-prompt-gallery/',
+];
+function packUrl(url) {
+  const s = String(url || '');
+  for (let i = 0; i < URL_PREFIXES.length; i++) {
+    if (s.startsWith(URL_PREFIXES[i])) return [i, s.slice(URL_PREFIXES[i].length)];
+  }
+  return [-1, s];
+}
+const onSubList = [], onSubMap = new Map();
+const onModelList = [], onModelMap = new Map();
+const onShardList = [], onShardMap = new Map();
+const onFacetList = [], onFacetMap = new Map();
+
+const compactOpenRows = openWorks.map((w) => {
+  const promptStr = String(w.prompt || '');
+  const promptLen = promptStr.trim() ? promptStr.length : 0;
+  const excerpt = promptLen ? promptStr.replace(/\s+/g, ' ').trim().slice(0, 40) : '';
+  const [ip, isuf] = packUrl(w.image);
+  const [tp, tsuf] = packUrl(w.thumb);
+  const [, slugSuf] = packUrl(w.sourceUrl || '');
+  const facetIdxs = computeFacetsFor(w, onFacetList, onFacetMap);
+  const row = [
+    String(w.id).replace(/^on-/, ''),
+    w.seq,
+    w.title || '',
+    dictIndex(catList, catMap, w.category),
+    dictIndex(onSubList, onSubMap, w.subcategory),
+    ip,
+    isuf,
+    tp,
+    tsuf,
+    promptLen,
+    dictIndex(onShardList, onShardMap, shardSlugByWorkId.get(w.id) || ''),
+    excerpt || null,
+    w.model ? dictIndex(onModelList, onModelMap, w.model) : null,
+    w.date || null,
+    w.likes !== undefined ? w.likes : null,
+    slugSuf || null,
+    w.keywords || null,
+    facetIdxs,
+  ];
+  while (row.length > 11 && row[row.length - 1] === null) row.pop();
+  return row;
+});
+
+if (openWorks.length) {
+  const openPayload = {
+    p: URL_PREFIXES,
+    c: catList,
+    s: onSubList,
+    m: onModelList,
+    sh: onShardList,
+    f: onFacetList,
+    r: compactOpenRows,
+  };
+  fs.writeFileSync(path.join(ROOT, 'site', 'works-opennana.json'), JSON.stringify(openPayload));
+} else {
+  const oldOn = path.join(ROOT, 'site', 'works-opennana.json');
+  if (fs.existsSync(oldOn)) fs.unlinkSync(oldOn);
+}
+
 const promptsDir = path.join(ROOT, 'site', 'prompts');
 fs.rmSync(promptsDir, { recursive: true, force: true });
 fs.mkdirSync(promptsDir, { recursive: true });
 const shards = [];
-for (const c of cats.categories) {
-  const items = works.filter((w) => w.category === c.name && w.prompt && w.prompt.trim());
-  const parts = Math.max(1, Math.ceil(items.length / SHARD_MAX));
-  for (let i = 0; i < parts; i++) {
-    const part = items.slice(i * SHARD_MAX, (i + 1) * SHARD_MAX);
-    const slug = parts > 1 ? CAT_SLUG[c.name] + '-' + (i + 1) : CAT_SLUG[c.name];
-    const map = {};
-    for (const w of part) map[w.id] = w.prompt;
-    fs.writeFileSync(path.join(promptsDir, slug + '.json'), JSON.stringify(map) + '\n');
-    shards.push({ slug, cat: c.name, count: part.length });
-  }
+for (const plan of shardPlan) {
+  const map = {};
+  for (const w of plan.part) map[w.id] = w.prompt;
+  fs.writeFileSync(path.join(promptsDir, plan.slug + '.json'), JSON.stringify(map) + '\n');
+  shards.push({ slug: plan.slug, cat: plan.cat, count: plan.count, source: plan.source });
 }
 const oldPrompts = path.join(ROOT, 'site', 'prompts.js');
 if (fs.existsSync(oldPrompts)) fs.unlinkSync(oldPrompts);
 
-// 按分类拆分的完整数据（方便只要某一类，比如 海报设计 / 产品电商）
+// 按分类拆分的精选原库完整数据（保持单文件轻量，OpenNana 另存 data/opennana/）
 const byCatDir = path.join(ROOT, 'data', 'by-category');
 fs.rmSync(byCatDir, { recursive: true, force: true });
 fs.mkdirSync(byCatDir, { recursive: true });
 const catIndex = [];
 for (const c of cats.categories) {
-  const list = works.filter((w) => w.category === c.name);
+  const list = curatedWorks.filter((w) => w.category === c.name);
+  if (!list.length) continue;
   const slug = CAT_SLUG[c.name];
   fs.writeFileSync(path.join(byCatDir, slug + '.json'), JSON.stringify(list) + '\n');
   catIndex.push({ name: c.name, slug, count: list.length, file: slug + '.json' });
@@ -126,15 +232,22 @@ const packed = {
   ie: imgExtList,
   te: thumbExtList,
   f: facetKeyList,
-  r: compactRows,
+  r: compactCuratedRows,
 };
+const openModelTotals = new Map();
+for (const w of allWorks) {
+  if (w.model) openModelTotals.set(w.model, (openModelTotals.get(w.model) || 0) + 1);
+}
+const precomputedModels = Array.from(openModelTotals, ([name, count]) => ({ name, count }))
+  .sort((a, b) => b.count - a.count);
+
 const worksJs =
   '(function(d){\n' +
   'var c=d.c,s=d.s,m=d.m,ie=d.ie,te=d.te,fk=d.f,r=d.r,out=new Array(r.length);\n' +
   'for(var i=0;i<r.length;i++){\n' +
   'var x=r[i],id=x[0],ix=ie[x[6]],tx=te[x[7]],pl=x[8];\n' +
   'var o={id:id,seq:i+1,title:x[1],category:c[x[2]]||"",subcategory:s[x[3]]||"",width:x[4],height:x[5],' +
-  'image:ix[0]==="."?"images/"+id+ix:ix,thumb:tx[0]==="."?"images/thumbs/"+id+tx:tx,hasPrompt:pl>0,promptLen:pl};\n' +
+  'image:ix[0]==="."?"images/"+id+ix:ix,thumb:tx[0]==="."?"images/thumbs/"+id+tx:tx,hasPrompt:pl>0,promptLen:pl,source:"curated"};\n' +
   'if(x[9])o.excerpt=x[9];\n' +
   'if(x[10]!=null)o.model=m[x[10]];\n' +
   'if(x[11])o.date=x[11];\n' +
@@ -147,11 +260,12 @@ const worksJs =
   'window.PG_WORKS=out;\n' +
   '})(' + JSON.stringify(packed) + ');\n' +
   'window.PG_CATEGORIES=' + JSON.stringify(cats.categories) + ';\n' +
-  'window.PG_PROMPT_SHARDS=' + JSON.stringify(shards) + ';\n';
+  'window.PG_PROMPT_SHARDS=' + JSON.stringify(shards) + ';\n' +
+  'window.PG_OPENNANA=' + JSON.stringify(openWorks.length ? { file: 'works-opennana.json', count: openWorks.length, total: allWorks.length, models: precomputedModels } : null) + ';\n';
 
 fs.writeFileSync(path.join(ROOT, 'site', 'works.js'), worksJs);
 
-const totalFormatted = works.length.toLocaleString('en-US');
+const totalFormatted = allWorks.length.toLocaleString('en-US');
 
 let html = String.raw`<!doctype html>
 <html lang="zh-CN">
@@ -285,7 +399,7 @@ body.is-entering .shell{opacity:.12;transform:translateY(8px)}
 .field label{font:10.5px/1 var(--mono);letter-spacing:.12em;color:var(--fg-3)}
 .select-wrap{position:relative;display:flex}
 .select-wrap::after{content:"▾";position:absolute;right:11px;top:50%;transform:translateY(-50%);color:var(--fg-3);font-size:11px;pointer-events:none}
-select{appearance:none;-webkit-appearance:none;height:42px;max-width:240px;padding:0 30px 0 12px;background:var(--surface);border:1px solid var(--line);border-radius:10px;color:var(--fg);font:inherit;font-size:13px;cursor:pointer}
+select{appearance:none;-webkit-appearance:none;height:42px;max-width:190px;padding:0 28px 0 12px;background:var(--surface);border:1px solid var(--line);border-radius:10px;color:var(--fg);font:inherit;font-size:13px;cursor:pointer;text-overflow:ellipsis}
 select:hover{border-color:var(--line-2)}
 .shuffle{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--fg);font:inherit;font-size:13px;white-space:nowrap;transition:border-color .18s,color .18s}
 .shuffle:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
@@ -313,8 +427,8 @@ select:hover{border-color:var(--line-2)}
 .listbar-note{font:10px/1 var(--mono);letter-spacing:.14em;color:var(--fg-3);white-space:nowrap}
 
 .grid{display:flex;align-items:flex-start;gap:16px;padding:0 0 6px}
-.grid-col{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:24px}
-.work{position:relative;margin:0}
+.grid-col{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:24px;contain:layout style}
+.work{position:relative;margin:0;content-visibility:auto;contain-intrinsic-size:auto 340px}
 .work-open{display:block;width:100%;padding:0;border:0;background:none;color:inherit;text-align:left;cursor:zoom-in}
 .media{position:relative;display:block;width:100%;overflow:hidden;border-radius:10px;background:var(--surface);isolation:isolate}
 .media img{position:relative;z-index:1;display:block;width:100%;height:100%;object-fit:cover;transition:transform .65s var(--ease)}
@@ -574,8 +688,16 @@ dialog[open]{animation:dialogIn .22s var(--ease)}
         <button class="qclear" id="qclear" type="button" aria-label="清空搜索" hidden>×</button>
       </div>
       <div class="field">
+        <label for="src">来源</label>
+        <span class="select-wrap"><select id="src"><option value="">全部来源</option><option value="curated">精选原库</option><option value="opennana">OpenNana</option></select></span>
+      </div>
+      <div class="field">
         <label for="sub">小类</label>
         <span class="select-wrap"><select id="sub"><option value="">全部小类</option></select></span>
+      </div>
+      <div class="field">
+        <label for="model">模型</label>
+        <span class="select-wrap"><select id="model"><option value="">全部模型</option></select></span>
       </div>
       <button class="shuffle" id="random" type="button" title="从当前结果里随机翻一张">
         <span>随机翻牌</span>
@@ -654,6 +776,7 @@ dialog[open]{animation:dialogIn .22s var(--ease)}
             <span id="vbackText">回看</span>
           </button>
           <a id="vopen" class="ghost-link" target="_blank" rel="noopener">打开图片 ↗</a>
+          <a id="vsource" class="ghost-link" target="_blank" rel="noopener" hidden>来源 ↗</a>
         </div>
         <p class="keyhint">← → 切换图片 · R 再摇一次 · ESC 关闭</p>
       </div>
@@ -670,25 +793,28 @@ dialog[open]{animation:dialogIn .22s var(--ease)}
 var W = Array.isArray(window.PG_WORKS) ? window.PG_WORKS : [];
 var CATS = Array.isArray(window.PG_CATEGORIES) ? window.PG_CATEGORIES : [];
 var PROMPT_SHARDS = Array.isArray(window.PG_PROMPT_SHARDS) ? window.PG_PROMPT_SHARDS : [];
+var OPENNANA_META = window.PG_OPENNANA || null;
+var openNanaState = OPENNANA_META ? 'idle' : 'none';
+var curatedCountTotal = W.length;
 var promptMap = window.PG_PROMPTS || (window.PG_PROMPTS = Object.create(null));
 var promptPromises = new Map();
 var loadedShards = new Set();
 var failedShards = new Set();
 var inFlightShards = new Map();
 var promptQueue = [];
-var SHARD_CONCURRENCY = 3;
+var SHARD_CONCURRENCY = 6;
 var PAGE_SIZE = 60;
 var SEXY_CATEGORY = '性感写真';
 var FACETS = __PG_FACETS__;
 var byId = function(id){ return document.getElementById(id); };
-var grid = byId('grid'), catsEl = byId('cats'), subEl = byId('sub'), qEl = byId('q'), qclearEl = byId('qclear');
+var grid = byId('grid'), catsEl = byId('cats'), srcEl = byId('src'), subEl = byId('sub'), modelEl = byId('model'), qEl = byId('q'), qclearEl = byId('qclear');
 var facetPanel = byId('facetPanel'), resultsEl = byId('results'), emptyEl = byId('empty'), moreEl = byId('more');
 var randomEl = byId('random'), resetEl = byId('reset'), toastEl = byId('toast');
 var dlg = byId('dlg'), vstage = byId('vstage'), vstageImg = byId('vstageImg'), vambient = byId('vambient'), vcanvas = byId('vcanvas'), vpanel = byId('vpanel'), vroll = byId('vroll'), vrollText = byId('vrollText');
 var vctx = vcanvas && vcanvas.getContext ? vcanvas.getContext('2d') : null;
 var vambientCtx = vambient && vambient.getContext ? vambient.getContext('2d') : null;
 var vimg = byId('vimg'), vtitle = byId('vtitle'), vtitleEn = byId('vtitleEn'), vstyleBox = byId('vstyleBox'), vmeta = byId('vmeta'), vprompt = byId('vprompt');
-var vopen = byId('vopen'), vcopy = byId('vcopy'), vreroll = byId('vreroll'), vback = byId('vback'), vbackText = byId('vbackText'), vclose = byId('vclose'), vcloseSide = byId('vcloseSide');
+var vopen = byId('vopen'), vsource = byId('vsource'), vcopy = byId('vcopy'), vreroll = byId('vreroll'), vback = byId('vback'), vbackText = byId('vbackText'), vclose = byId('vclose'), vcloseSide = byId('vcloseSide');
 var vprev = byId('vprev'), vnext = byId('vnext'), vcount = byId('vcount'), vfilm = byId('vfilm');
 var vno = byId('vno'), vcat = byId('vcat'), vchars = byId('vchars');
 var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -726,7 +852,7 @@ for (var si = 0; si < PROMPT_SHARDS.length; si++) shardBySlug.set(PROMPT_SHARDS[
 
 var searchCache = new WeakMap();
 var noteEl = document.querySelector('.listbar-note');
-var state = {cat:'', sub:'', q:'', tags:new Set(), visibleCount:PAGE_SIZE};
+var state = {cat:'', sub:'', src:'', model:'', q:'', tags:new Set(), visibleCount:PAGE_SIZE};
 var filteredWorks = [];
 var renderedCount = 0;
 var gridCols = [];
@@ -823,9 +949,14 @@ var toastTimer = 0;
 var copyTimer = 0;
 
 function formatCount(value){ return Number(value).toLocaleString('zh-CN'); }
-function assetPath(value){ return value ? '../' + value : ''; }
+function isRemoteUrl(value){ return /^https?:\/\//i.test(String(value || '')); }
+function assetPath(value){
+  if (!value) return '';
+  return isRemoteUrl(value) || String(value).indexOf('data:') === 0 ? value : '../' + value;
+}
 function fullImagePath(work){ return assetPath(work.image); }
 function extraThumbPath(value){
+  if (isRemoteUrl(value)) return value;
   var name = String(value || '').split('/').pop().replace(/\.[^.]+$/, '');
   return '../images/thumbs/extra/' + name + '.webp';
 }
@@ -842,15 +973,53 @@ function promptOf(work){
   var p = promptMap[work.id];
   return typeof p === 'string' ? p : '';
 }
+var promptShardPromises = new Map();
+function loadPromptFromShard(work){
+  if (!work || !work.promptShard) return Promise.reject(new Error('missing prompt shard'));
+  var slug = work.promptShard;
+  var pending = promptShardPromises.get(slug);
+  if (!pending) {
+    pending = fetch('prompts/' + encodeURIComponent(slug) + '.json').then(function(res){
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    }).then(function(map){
+      promptShardPromises.delete(slug);
+      return map;
+    }).catch(function(error){
+      promptShardPromises.delete(slug);
+      throw error;
+    });
+    promptShardPromises.set(slug, pending);
+  }
+  return pending.then(function(map){
+    if (map) {
+      var ks = Object.keys(map);
+      for (var i = 0; i < ks.length; i++) {
+        promptMap[ks[i]] = map[ks[i]];
+        var ww = workById.get(ks[i]);
+        if (ww) searchCache.delete(ww);
+      }
+      loadedShards.add(slug);
+    }
+    if (!map || typeof map[work.id] !== 'string') throw new Error('prompt missing in shard');
+    return map[work.id];
+  });
+}
 function ensurePrompt(work){
   if (!work || !work.hasPrompt) return Promise.resolve('');
   var have = promptOf(work);
   if (have !== '') return Promise.resolve(have);
   if (promptPromises.has(work.id)) return promptPromises.get(work.id);
-  var p = fetch('../items/' + encodeURIComponent(work.id) + '.txt').then(function(res){
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    return res.text();
-  }).then(function(text){
+  var loadText;
+  if (work.promptShard) {
+    loadText = loadPromptFromShard(work);
+  } else {
+    loadText = fetch('../items/' + encodeURIComponent(work.id) + '.txt').then(function(res){
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.text();
+    });
+  }
+  var p = loadText.then(function(text){
     var prompt = text.replace(/\n$/, '');
     promptMap[work.id] = prompt;
     searchCache.delete(work);
@@ -866,7 +1035,8 @@ function ensurePrompt(work){
 function workText(work){
   var value = searchCache.get(work);
   if (value === undefined) {
-    value = [work.title, work.category, work.subcategory, work.hasPrompt ? promptOf(work) : ''].filter(Boolean).join(' ').toLocaleLowerCase();
+    var p = work.hasPrompt ? promptOf(work) : '';
+    value = (work.title + ' ' + work.category + ' ' + work.subcategory + (work.model ? ' ' + work.model : '') + (work.keywords ? ' ' + work.keywords : '') + (p ? ' ' + p : '')).toLowerCase();
     searchCache.set(work, value);
   }
   return value;
@@ -892,28 +1062,58 @@ function selectedTagsMatch(work){
   return true;
 }
 function availableSubcategories(category){
+  if (openNanaState === 'ready' || state.src) {
+    var seenLive = new Map();
+    for (var i = 0; i < W.length; i++) {
+      var w = W[i];
+      if (state.src && w.source !== state.src) continue;
+      if (category && w.category !== category) continue;
+      if (!w.subcategory) continue;
+      seenLive.set(w.subcategory, (seenLive.get(w.subcategory) || 0) + 1);
+    }
+    return Array.from(seenLive, function(item){ return {name:item[0], count:item[1]}; }).sort(function(a, b){ return b.count - a.count || a.name.localeCompare(b.name, 'zh'); });
+  }
   var list = category ? (CATS.find(function(item){ return item.name === category; }) || {subcategories:[]}).subcategories : CATS.reduce(function(acc, item){ return acc.concat(item.subcategories || []); }, []);
   var seen = new Map();
-  for (var i = 0; i < list.length; i++) seen.set(list[i].name, (seen.get(list[i].name) || 0) + Number(list[i].count || 0));
-  return Array.from(seen, function(item){ return {name:item[0], count:item[1]}; }).sort(function(a, b){ return a.name.localeCompare(b.name, 'zh'); });
+  for (var j = 0; j < list.length; j++) seen.set(list[j].name, (seen.get(list[j].name) || 0) + Number(list[j].count || 0));
+  return Array.from(seen, function(item){ return {name:item[0], count:item[1]}; }).sort(function(a, b){ return b.count - a.count || a.name.localeCompare(b.name, 'zh'); });
 }
-function fillSubs(){
-  subEl.replaceChildren();
-  var first = document.createElement('option'); first.value = ''; first.textContent = '全部小类'; subEl.appendChild(first);
-  var list = availableSubcategories(state.cat);
-  for (var i = 0; i < list.length; i++) {
-    var option = document.createElement('option');
-    option.value = list[i].name;
-    option.textContent = list[i].name + ' ' + formatCount(list[i].count);
-    subEl.appendChild(option);
+function syncNavUI(){
+  var catCounts = null;
+  var subCounts = new Map();
+  var modelCounts = new Map();
+  var useLive = openNanaState === 'ready' || state.src === 'curated';
+  if (useLive) {
+    if (state.src) catCounts = new Map();
+    var targetSrc = state.src;
+    var targetCat = state.cat;
+    for (var i = 0; i < W.length; i++) {
+      var w = W[i];
+      if (targetSrc && w.source !== targetSrc) continue;
+      if (catCounts) catCounts.set(w.category, (catCounts.get(w.category) || 0) + 1);
+      if (targetCat && w.category !== targetCat) continue;
+      if (w.subcategory) subCounts.set(w.subcategory, (subCounts.get(w.subcategory) || 0) + 1);
+      if (w.model) modelCounts.set(w.model, (modelCounts.get(w.model) || 0) + 1);
+    }
   }
-  subEl.value = state.sub;
-}
-function renderCategories(){
+  // 1) categories
   catsEl.replaceChildren();
-  var all = [{name:'', count:W.length}].concat(CATS);
-  for (var i = 0; i < all.length; i++) {
-    var item = all[i];
+  var allTotal = OPENNANA_META ? OPENNANA_META.total : W.length;
+  if (state.src === 'curated') allTotal = curatedCountTotal;
+  else if (state.src === 'opennana') allTotal = OPENNANA_META ? OPENNANA_META.count : 0;
+  if (!useLive && state.src) {
+    catCounts = new Map();
+    for (var m = 0; m < CATS.length; m++) {
+      catCounts.set(CATS[m].name, Math.max(0, Number(CATS[m].count || 0) - Number(CATS[m].curatedCount || 0)));
+    }
+  }
+  var all = [{name:'', count:allTotal}].concat(CATS.map(function(c){
+    var ct = state.src ? (catCounts.get(c.name) || 0) : Number(c.count || 0);
+    return {name:c.name, count:ct};
+  }));
+  for (var ci = 0; ci < all.length; ci++) {
+    var item = all[ci];
+    if (item.name && !item.count && state.cat !== item.name) continue;
     var button = document.createElement('button');
     button.type = 'button';
     button.className = 'tab' + (state.cat === item.name ? ' on' : '');
@@ -925,7 +1125,41 @@ function renderCategories(){
     button.append(dot, nm, ct);
     catsEl.appendChild(button);
   }
+  // 2) subcategories
+  subEl.replaceChildren();
+  var subFirst = document.createElement('option'); subFirst.value = ''; subFirst.textContent = '全部小类'; subEl.appendChild(subFirst);
+  var subList;
+  if (useLive) {
+    subList = Array.from(subCounts, function(x){ return {name:x[0], count:x[1]}; }).sort(function(a, b){ return b.count - a.count || a.name.localeCompare(b.name, 'zh'); });
+  } else {
+    subList = availableSubcategories(state.cat);
+  }
+  for (var si = 0; si < subList.length; si++) {
+    var sopt = document.createElement('option');
+    sopt.value = subList[si].name;
+    sopt.textContent = subList[si].name + ' ' + formatCount(subList[si].count);
+    subEl.appendChild(sopt);
+  }
+  subEl.value = subList.some(function(x){ return x.name === state.sub; }) ? state.sub : '';
+  // 3) models
+  if (modelEl) {
+    modelEl.replaceChildren();
+    var mFirst = document.createElement('option'); mFirst.value = ''; mFirst.textContent = '全部模型'; modelEl.appendChild(mFirst);
+    var mList = useLive
+      ? Array.from(modelCounts, function(x){ return {name:x[0], count:x[1]}; }).sort(function(a, b){ return b.count - a.count; })
+      : (OPENNANA_META && Array.isArray(OPENNANA_META.models) && state.src !== 'curated' ? OPENNANA_META.models : []);
+    for (var mi = 0; mi < mList.length; mi++) {
+      var mopt = document.createElement('option');
+      mopt.value = mList[mi].name;
+      mopt.textContent = mList[mi].name + ' ' + formatCount(mList[mi].count);
+      modelEl.appendChild(mopt);
+    }
+    modelEl.value = mList.some(function(x){ return x.name === state.model; }) ? state.model : '';
+  }
 }
+function fillSubs(){ syncNavUI(); }
+function fillModels(){ syncNavUI(); }
+function renderCategories(){ syncNavUI(); }
 function renderFacetPanel(baseList){
   facetPanel.replaceChildren();
   facetPanel.hidden = state.cat !== SEXY_CATEGORY;
@@ -979,13 +1213,19 @@ function renderFacetPanel(baseList){
   }
 }
 function baseFilter(){
-  var keyword = state.q.trim().toLocaleLowerCase();
-  return W.filter(function(work){
-    if (state.cat && work.category !== state.cat) return false;
-    if (state.sub && work.subcategory !== state.sub) return false;
-    if (keyword && !workText(work).includes(keyword)) return false;
-    return true;
-  });
+  var keyword = state.q.trim().toLowerCase();
+  var out = [];
+  var src = state.src, cat = state.cat, sub = state.sub, model = state.model;
+  for (var i = 0; i < W.length; i++) {
+    var work = W[i];
+    if (src && work.source !== src) continue;
+    if (cat && work.category !== cat) continue;
+    if (sub && work.subcategory !== sub) continue;
+    if (model && work.model !== model) continue;
+    if (keyword && workText(work).indexOf(keyword) === -1) continue;
+    out.push(work);
+  }
+  return out;
 }
 function applyFilters(){
   var base = baseFilter();
@@ -1018,10 +1258,18 @@ function legacyCopy(text){
   } catch (error) { return false; }
 }
 function neededPromptShards(){
-  return PROMPT_SHARDS.filter(function(s){ return !state.cat || s.cat === state.cat; });
+  return PROMPT_SHARDS.filter(function(s){
+    if (state.cat && s.cat !== state.cat) return false;
+    if (state.src && s.source && s.source !== state.src) return false;
+    return true;
+  });
 }
 function updateListNote(){
   if (!noteEl) return;
+  if (openNanaState === 'loading' && state.src !== 'curated') {
+    noteEl.textContent = '正在后台接入 OpenNana ' + formatCount(OPENNANA_META.count) + ' 条…';
+    return;
+  }
   if (!state.q.trim()) { noteEl.textContent = '按收录顺序 / BY SEQ'; return; }
   var needed = neededPromptShards();
   var done = 0, failed = 0, active = 0;
@@ -1055,12 +1303,35 @@ function cancelIrrelevantShards(){
     }
   });
 }
+function refreshSearchIncremental(){
+  var base = baseFilter();
+  renderFacetPanel(base);
+  var next = state.cat === SEXY_CATEGORY ? base.filter(selectedTagsMatch) : base;
+  var samePrefix = renderedCount >= PAGE_SIZE && next.length >= renderedCount;
+  if (samePrefix) {
+    for (var i = 0; i < renderedCount; i++) {
+      if (next[i] !== filteredWorks[i]) { samePrefix = false; break; }
+    }
+  }
+  filteredWorks = next;
+  if (samePrefix) {
+    resultsEl.textContent = '共 ' + formatCount(filteredWorks.length) + ' 条 · 已显示 ' + formatCount(renderedCount) + ' 条';
+    emptyEl.hidden = filteredWorks.length !== 0;
+    moreEl.hidden = renderedCount >= filteredWorks.length;
+    moreEl.textContent = moreEl.hidden ? '' : '加载更多 · 还有 ' + formatCount(filteredWorks.length - renderedCount) + ' 条 ↓';
+    randomEl.disabled = filteredWorks.length === 0;
+    updateListNote();
+  } else {
+    state.visibleCount = Math.max(PAGE_SIZE, renderedCount);
+    renderGrid(true);
+  }
+}
 function scheduleShardRefresh(){
   if (shardRefreshTimer || !state.q.trim()) return;
   shardRefreshTimer = window.setTimeout(function(){
     shardRefreshTimer = 0;
-    if (state.q.trim()) applyFilters();
-  }, 160);
+    if (state.q.trim()) refreshSearchIncremental();
+  }, 240);
 }
 function loadShard(slug){
   var controller = typeof AbortController === 'function' ? new AbortController() : null;
@@ -1072,7 +1343,7 @@ function loadShard(slug){
   }).then(function(map){
     inFlightShards.delete(slug);
     loadedShards.add(slug);
-    var keyword = state.q.trim().toLocaleLowerCase();
+    var keyword = state.q.trim().toLowerCase();
     var hasNewHit = false;
     var keys = Object.keys(map);
     for (var i = 0; i < keys.length; i++) {
@@ -1080,7 +1351,7 @@ function loadShard(slug){
       promptMap[id] = text;
       var w = workById.get(id);
       if (w) searchCache.delete(w);
-      if (keyword && !hasNewHit && text && text.toLocaleLowerCase().indexOf(keyword) >= 0) hasNewHit = true;
+      if (keyword && !hasNewHit && text && text.toLowerCase().indexOf(keyword) >= 0) hasNewHit = true;
     }
     if (hasNewHit) scheduleShardRefresh();
   }).catch(function(err){
@@ -1089,6 +1360,11 @@ function loadShard(slug){
     failedShards.add(slug);
   }).then(function(){
     pumpPromptQueue();
+    if (!inFlightShards.size && !promptQueue.length && shardRefreshTimer && state.q.trim()) {
+      window.clearTimeout(shardRefreshTimer);
+      shardRefreshTimer = 0;
+      refreshSearchIncremental();
+    }
   });
 }
 function pumpPromptQueue(){
@@ -1139,7 +1415,8 @@ function cardFor(work, idx){
   openBtn.type = 'button'; openBtn.className = 'work-open';
   openBtn.setAttribute('aria-label', '打开第 ' + work.seq + ' 条：' + (work.title || '未命名作品'));
   var media = document.createElement('span'); media.className = 'media';
-  media.style.aspectRatio = (work.width && work.height) ? (work.width + ' / ' + work.height) : '4 / 5';
+  var hasKnownRatio = !!(work.width && work.height);
+  media.style.aspectRatio = hasKnownRatio ? (work.width + ' / ' + work.height) : '3 / 4';
   var img = document.createElement('img');
   img.loading = idx < 8 ? 'eager' : 'lazy';
   img.decoding = 'async';
@@ -1158,9 +1435,16 @@ function cardFor(work, idx){
     peek.textContent = work.excerpt;
     media.appendChild(peek);
   }
-  img.addEventListener('load', function(){ media.classList.add('is-loaded'); cacheThumbImg(work.id, img); }, {once:true});
+  var onImgReady = function(){
+    if (!hasKnownRatio && img.naturalWidth && img.naturalHeight) {
+      media.style.aspectRatio = img.naturalWidth + ' / ' + img.naturalHeight;
+    }
+    media.classList.add('is-loaded');
+    cacheThumbImg(work.id, img);
+  };
+  img.addEventListener('load', onImgReady, {once:true});
   img.addEventListener('error', function(){ media.classList.add('is-loaded'); img.alt = '缩略图暂不可用'; }, {once:true});
-  if (img.complete && img.naturalWidth) { media.classList.add('is-loaded'); cacheThumbImg(work.id, img); }
+  if (img.complete && img.naturalWidth) onImgReady();
   openBtn.appendChild(media);
   var caption = document.createElement('span'); caption.className = 'caption';
   var title = document.createElement('span'); title.className = 'c-title'; title.textContent = work.title || '未命名作品';
@@ -1247,8 +1531,10 @@ function renderGrid(reset){
     for (var c = 0; c < gridCols.length; c++) if (frags[c].childNodes.length) gridCols[c].appendChild(frags[c]);
     renderedCount = target;
   }
-  resultsEl.textContent = '共 ' + formatCount(filteredWorks.length) + ' 条 · 已显示 ' + formatCount(renderedCount) + ' 条';
-  emptyEl.hidden = filteredWorks.length !== 0;
+  resultsEl.textContent = (filteredWorks.length === 0 && openNanaState === 'loading' && state.src !== 'curated')
+    ? '正在加载 OpenNana 扩展图库…'
+    : ('共 ' + formatCount(filteredWorks.length) + ' 条 · 已显示 ' + formatCount(renderedCount) + ' 条');
+  emptyEl.hidden = filteredWorks.length !== 0 || (openNanaState === 'loading' && state.src !== 'curated');
   moreEl.hidden = renderedCount >= filteredWorks.length;
   moreEl.textContent = moreEl.hidden ? '' : '加载更多 · 还有 ' + formatCount(filteredWorks.length - renderedCount) + ' 条 ↓';
   randomEl.disabled = filteredWorks.length === 0;
@@ -1260,6 +1546,8 @@ function syncUrl(push){
   if (state.q) url.searchParams.set('q', state.q);
   if (state.cat) url.searchParams.set('cat', state.cat);
   if (state.sub) url.searchParams.set('sub', state.sub);
+  if (state.src) url.searchParams.set('src', state.src);
+  if (state.model) url.searchParams.set('model', state.model);
   if (state.tags.size) url.searchParams.set('tags', Array.from(state.tags).join(','));
   var next = url.pathname + (url.search ? url.search : '') + url.hash;
   if (next === window.location.pathname + window.location.search + window.location.hash) return;
@@ -1269,10 +1557,13 @@ function syncUrl(push){
 function readUrl(){
   var params = new URLSearchParams(window.location.search);
   state.q = params.get('q') || '';
+  var wantedSrc = params.get('src') || '';
+  state.src = (wantedSrc === 'curated' || wantedSrc === 'opennana') ? wantedSrc : '';
   var wantedCat = params.get('cat') || '';
   state.cat = CATS.some(function(item){ return item.name === wantedCat; }) ? wantedCat : '';
   var wantedSub = params.get('sub') || '';
   state.sub = availableSubcategories(state.cat).some(function(item){ return item.name === wantedSub; }) ? wantedSub : '';
+  state.model = params.get('model') || '';
   state.tags.clear();
   if (state.cat === SEXY_CATEGORY) {
     var valid = new Set();
@@ -1300,7 +1591,8 @@ function setViewerImage(index){
   currentImageIndex = (index + currentImages.length) % currentImages.length;
   var entry = currentImages[currentImageIndex];
   var label = (currentWork && currentWork.title ? currentWork.title : '作品') + '，第 ' + (currentImageIndex + 1) + ' 张';
-  var primarySrc = (fullImageAvailable && entry.full) ? entry.full : entry.thumb;
+  var remoteFull = isRemoteUrl(entry.full);
+  var primarySrc = ((fullImageAvailable || remoteFull) && entry.full) ? entry.full : entry.thumb;
   vimg.alt = label;
   vimg.dataset.fallback = primarySrc === entry.thumb ? '1' : '0';
   vimg.classList.add('is-loading');
@@ -1317,7 +1609,7 @@ function setViewerImage(index){
       vimg.alt = label + '（图片暂不可用）';
       return;
     }
-    fullImageAvailable = false;
+    if (!remoteFull) fullImageAvailable = false;
     vimg.dataset.fallback = '1';
     vopen.href = entry.thumb;
     vimg.src = entry.thumb;
@@ -1476,12 +1768,21 @@ function populateViewer(work){
   }
   addMeta('分类', work.category);
   addMeta('小类', work.subcategory);
-  addMeta('画幅', work.width && work.height ? work.width + ' × ' + work.height : '');
+  if (work.sourceName !== 'OpenNana') addMeta('画幅', work.width && work.height ? work.width + ' × ' + work.height : '');
   addMeta('编号', '#' + work.seq);
   if (work.model) addMeta('模型', work.model);
   if (work.date) addMeta('日期', work.date);
   if (work.likes !== undefined) addMeta('热度', '♥ ' + formatCount(work.likes));
   addMeta('图数', currentImages.length + ' 张');
+  if (work.sourceName) addMeta('来源', work.sourceName);
+  if (work.sourceUrl) {
+    vsource.href = work.sourceUrl;
+    vsource.hidden = false;
+    vsource.textContent = (work.sourceName || '原始') + ' ↗';
+  } else {
+    vsource.hidden = true;
+    vsource.removeAttribute('href');
+  }
   syncRerollState();
   buildFilm();
   setViewerImage(0);
@@ -1855,13 +2156,91 @@ function triggerSearch(){
   }, 180);
 }
 
+function loadOpenNanaExpansion(){
+  if (!OPENNANA_META || openNanaState !== 'idle') return;
+  openNanaState = 'loading';
+  updateListNote();
+  fetch(OPENNANA_META.file).then(function(res){
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return res.json();
+  }).then(function(d){
+    var p = d.p, c = d.c, s = d.s, m = d.m, sh = d.sh, fk = d.f, r = d.r;
+    var expandUrl = function(pfxIdx, suf){ return pfxIdx >= 0 ? (p[pfxIdx] + suf) : suf; };
+    var idx = 0, CHUNK = 3500;
+    function hydrateChunk(){
+      var end = Math.min(idx + CHUNK, r.length);
+      for (; idx < end; idx++) {
+        var x = r[idx];
+        var id = 'on-' + x[0];
+        var o = {
+          id: id,
+          seq: x[1],
+          title: x[2],
+          category: c[x[3]] || '',
+          subcategory: s[x[4]] || '',
+          width: 0,
+          height: 0,
+          image: expandUrl(x[5], x[6]),
+          thumb: expandUrl(x[7], x[8]),
+          hasPrompt: x[9] > 0,
+          promptLen: x[9],
+          promptShard: sh[x[10]] || '',
+          source: 'opennana',
+          sourceName: 'OpenNana',
+        };
+        if (x[11]) o.excerpt = x[11];
+        if (x[12] != null) o.model = m[x[12]];
+        if (x[13]) o.date = x[13];
+        if (x[14] != null) o.likes = x[14];
+        if (x[15]) o.sourceUrl = p[4] + x[15];
+        if (x[16]) o.keywords = x[16];
+        if (x[17]) {
+          var fi = x[17], fa = new Array(fi.length);
+          for (var k = 0; k < fi.length; k++) fa[k] = fk[fi[k]];
+          o.facets = fa;
+          o._tagSet = new Set(fa);
+        }
+        W.push(o);
+        workById.set(id, o);
+      }
+      if (idx < r.length) { window.setTimeout(hydrateChunk, 0); return; }
+      openNanaState = 'ready';
+      syncNavUI();
+      var prevCount = renderedCount;
+      var base = baseFilter();
+      renderFacetPanel(base);
+      filteredWorks = state.cat === SEXY_CATEGORY ? base.filter(selectedTagsMatch) : base;
+      if (prevCount === 0 || state.src === 'opennana' || state.model || state.q.trim()) {
+        state.visibleCount = PAGE_SIZE;
+        renderGrid(true);
+      } else {
+        resultsEl.textContent = '共 ' + formatCount(filteredWorks.length) + ' 条 · 已显示 ' + formatCount(renderedCount) + ' 条';
+        moreEl.hidden = renderedCount >= filteredWorks.length;
+        moreEl.textContent = moreEl.hidden ? '' : '加载更多 · 还有 ' + formatCount(filteredWorks.length - renderedCount) + ' 条 ↓';
+        randomEl.disabled = filteredWorks.length === 0;
+        updateListNote();
+      }
+      if (state.q.trim()) queuePromptSearch();
+    }
+    hydrateChunk();
+  }).catch(function(){
+    openNanaState = 'error';
+    updateListNote();
+    if (filteredWorks.length === 0) {
+      resultsEl.textContent = '共 0 条 · OpenNana 扩展图库加载失败';
+      emptyEl.hidden = false;
+    }
+  });
+}
+
 readUrl();
 qEl.value = state.q;
 qclearEl.hidden = !state.q;
-renderCategories();
-fillSubs();
+if (srcEl) srcEl.value = state.src;
+syncNavUI();
 applyFilters();
 if (state.q.trim()) queuePromptSearch();
+loadOpenNanaExpansion();
 
 // 奇点入场幕帘：首访展示约 680ms 优雅退场（与 works.js 下载自然重叠），同会话刷新迅速淡出，点击可立即跳过
 (function dismissIntro(){
@@ -1906,8 +2285,8 @@ window.addEventListener('popstate', function(){
   readUrl();
   qEl.value = state.q;
   qclearEl.hidden = !state.q;
-  renderCategories();
-  fillSubs();
+  if (srcEl) srcEl.value = state.src;
+  syncNavUI();
   applyFilters();
   queuePromptSearch();
 });
@@ -1919,10 +2298,17 @@ catsEl.addEventListener('click', function(event){
   if (nextCat === state.cat && !state.sub && !state.tags.size) return;
   state.cat = nextCat;
   state.sub = ''; state.tags.clear();
-  renderCategories(); fillSubs(); syncUrl(true); applyFilters();
+  syncNavUI(); syncUrl(true); applyFilters();
+  queuePromptSearch();
+});
+if (srcEl) srcEl.addEventListener('change', function(event){
+  state.src = event.target.value;
+  state.sub = '';
+  syncNavUI(); syncUrl(true); applyFilters();
   queuePromptSearch();
 });
 subEl.addEventListener('change', function(event){ state.sub = event.target.value; syncUrl(true); applyFilters(); });
+if (modelEl) modelEl.addEventListener('change', function(event){ state.model = event.target.value; syncUrl(true); applyFilters(); });
 facetPanel.addEventListener('click', function(event){
   if (event.target.closest('[data-clear]')) { state.tags.clear(); syncUrl(false); applyFilters(); return; }
   var button = event.target.closest('button[data-tag]');
@@ -1944,9 +2330,11 @@ qclearEl.addEventListener('click', function(){
 });
 resetEl.addEventListener('click', function(){
   window.clearTimeout(searchTimer);
-  state.q = ''; state.cat = ''; state.sub = ''; state.tags.clear();
+  state.q = ''; state.cat = ''; state.sub = ''; state.src = ''; state.model = ''; state.tags.clear();
   qEl.value = ''; qclearEl.hidden = true;
-  cancelIrrelevantShards(); renderCategories(); fillSubs(); syncUrl(true); applyFilters(); qEl.focus();
+  if (srcEl) srcEl.value = '';
+  if (modelEl) modelEl.value = '';
+  cancelIrrelevantShards(); syncNavUI(); syncUrl(true); applyFilters(); qEl.focus();
 });
 randomEl.addEventListener('click', function(){
   randomEl.classList.add('is-spin');
@@ -1994,4 +2382,4 @@ html = html
   .replace(/__PG_RELEASE__/g, RELEASE_TAG)
   .replace('__PG_FACETS__', JSON.stringify(facets));
 fs.writeFileSync(path.join(ROOT, 'site', 'index.html'), html);
-console.log('site rebuilt:', works.length, 'works,', cats.categories.length, 'categories,', shards.length, 'prompt shards');
+console.log('site rebuilt:', allWorks.length, 'works (curated', curatedWorks.length, '+ opennana', openWorks.length + '),', cats.categories.length, 'categories,', shards.length, 'prompt shards');

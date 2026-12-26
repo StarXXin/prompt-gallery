@@ -40,3 +40,4 @@
 - 卡片 hover：img scale 1.035 (650ms ease-out-quart)、渐变/peek/quick-copy 淡入 200–300ms
 - dialog 进入 220ms fade+translate+scale；shimmer 1.8s 仅加载中
 - prefers-reduced-motion: 全局关闭动画过渡
+- OpenNana 扩展库复用同一套画廊、详情与翻牌组件：按内容归并至 14 个统一分类，工具栏新增「来源 / 模型」筛选；首屏同步加载 `site/works.js`（7,563 条精选原库），后台异步加载 `site/works-opennana.json`（19,472 条 OpenNana）；卡片无预设宽高时按图片 `naturalWidth / naturalHeight` 动态自适应比例；原文通过 `site/prompts/on-*.json` 分片按需读取，详情底部提供「OpenNana ↗」来源链接。

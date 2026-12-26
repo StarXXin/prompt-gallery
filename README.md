@@ -6,8 +6,8 @@
   <p><b>为灵感而编的 AI 图像与提示词档案</b></p>
   <p>
     <a href="https://github.com/lukaizj/prompt-gallery/stargazers"><img src="https://img.shields.io/github/stars/lukaizj/prompt-gallery?style=flat-square&label=Stars&color=c9a96e&labelColor=181614" alt="GitHub Stars"></a>
-    <img src="https://img.shields.io/badge/Prompts-7%2C563-c9a96e?style=flat-square&labelColor=181614" alt="7,563 Prompts">
-    <img src="https://img.shields.io/badge/Categories-12%20%E5%A4%A7%E7%B1%BB%20%C2%B7%2087%20%E5%B0%8F%E7%B1%BB-44403c?style=flat-square&labelColor=181614" alt="12 大类 · 87 小类">
+    <img src="https://img.shields.io/badge/Prompts-27%2C035-c9a96e?style=flat-square&labelColor=181614" alt="27,035 Prompts">
+    <img src="https://img.shields.io/badge/Categories-14%20%E5%A4%A7%E7%B1%BB%20%C2%B7%20100%20%E5%B0%8F%E7%B1%BB-44403c?style=flat-square&labelColor=181614" alt="14 大类 · 100 小类">
     <img src="https://img.shields.io/badge/Status-%E6%8C%81%E7%BB%AD%E6%9B%B4%E6%96%B0-44403c?style=flat-square&labelColor=181614" alt="持续更新">
     <a href="https://linux.do"><img src="https://img.shields.io/badge/LINUX%20DO-%E5%BC%80%E6%BA%90%E7%A4%BE%E5%8C%BA-F5B041.svg?style=flat-square&labelColor=181614" alt="LINUX DO" /></a>
   </p>
@@ -38,58 +38,62 @@
 </p>
 
 <p align="center">
-  <sub>收录 7,563 张 AI 图像与完整可复制提示词，适合找创作灵感、对照构图风格，或按分类导出结构化数据做二次开发。</sub>
+  <sub>收录 27,035 条 AI 图像与完整可复制提示词（精选原库 7,563 条 + 清洗去重重分类后的 OpenNana 19,472 条），统一按 14 个内容大类浏览，支持按来源与模型筛选。</sub>
 </p>
 
 ---
 
 ## 核心特性
 
-- **清晰分类与多维标签**：12 大类、87 种小类左侧索引；性感写真支持「场景 / 穿搭 / 风格 / 构图」四维组合筛选。
-- **不跳动的自然瀑布流**：最短列自适应排布，加载更多 0 重排；悬停卡片即可预览并一键复制 Prompt。
-- **全库极速检索**：按 `/` 快捷键直达搜索，标题秒级过滤，提示词按分类并发加载分片，支持浏览器前进/后退记忆。
-- **轻量首屏体验**：全量 7,563 张缩略图统一 WebP + 紧凑字典索引，弱网环境下也能先看图再按需拉取正文。
-- **视频画风图鉴**：新增 32 种 AI 视频画风，含中英文名、关键词、色板与通用风格 / 画面 / 视频动态 / 负面提示词。
-- **随机翻牌与多图预览**：一键从当前筛选结果里抽卡找灵感；多图作品配备底部胶片条，支持键盘 `←` `→` 切换与 `ESC` 关闭。
-- **开箱即用的结构化数据**：同时提供全量 JSON、按分类拆分的独立 JSON、CSV 清单与单条 TXT，方便直接接入工作流。
+- **统一内容大类 + 来源 / 模型筛选**：14 大类、100 种小类按内容主题统一归类；工具栏支持一键切换「精选原库 / OpenNana」来源与「ChatGPT / Nano Banana Pro / SeeDream / Grok…」适用模型，性感写真支持四维标签组合筛选。
+- **首屏依然秒开**：精选原库索引保持 ~530 KB gzip 同步秒出，19,472 条 OpenNana 扩展索引后台异步接入，不阻塞首屏渲染。
+- **不跳动的自然瀑布流**：最短列自适应排布，加载更多 0 重排；远程图按真实自然宽高比动态贴合不裁头，悬停卡片即可预览并一键复制 Prompt。
+- **全库极速检索**：按 `/` 快捷键直达搜索，标题秒级过滤，提示词按分类与来源并发加载分片，支持浏览器前进 / 后退记忆。
+- **视频画风图鉴**：收录 32 种 AI 视频画风，详情页带英文副标题、风格关键词胶囊、可点击复制 Hex 色号的色板与艺术要点说明。
+- **3 秒单卡聚光灯随机翻牌**：rAF 锁帧 60fps 流畅抽帧、急刹锁定、金色光晕与「再摇一次 / 回看」历史回溯。
 
 ## 分类概览
 
-<p align="center"><sub>点击任意分类，直达在线画廊对应筛选视图</sub></p>
+<p align="center"><sub>点击任意分类，直达在线画廊对应筛选视图（含精选原库与 OpenNana 合并计数）</sub></p>
 
 <table align="center" width="100%">
   <tr>
-    <td align="center" width="16.6%"><a href="https://lukaizj.github.io/prompt-gallery/site/index.html?cat=%E4%BA%BA%E5%83%8F%E5%86%99%E7%9C%9F"><b>人像写真</b></a><br><sub>2,581</sub></td>
-    <td align="center" width="16.6%"><a href="https://lukaizj.github.io/prompt-gallery/site/index.html?cat=%E5%8A%A8%E6%BC%AB%E4%BA%8C%E6%AC%A1%E5%85%83"><b>动漫二次元</b></a><br><sub>1,414</sub></td>
-    <td align="center" width="16.6%"><a href="https://lukaizj.github.io/prompt-gallery/site/index.html?cat=%E6%B5%B7%E6%8A%A5%E8%AE%BE%E8%AE%A1"><b>海报设计</b></a><br><sub>1,066</sub></td>
-    <td align="center" width="16.6%"><a href="https://lukaizj.github.io/prompt-gallery/site/index.html?cat=%E6%80%A7%E6%84%9F%E5%86%99%E7%9C%9F"><b>性感写真</b></a><br><sub>853</sub></td>
-    <td align="center" width="16.6%"><a href="https://lukaizj.github.io/prompt-gallery/site/index.html?cat=%E9%9A%8F%E6%89%8B%E6%8B%8D"><b>随手拍</b></a><br><sub>557</sub></td>
-    <td align="center" width="16.6%"><a href="https://lukaizj.github.io/prompt-gallery/site/index.html?cat=%E6%8F%92%E7%94%BB%E8%89%BA%E6%9C%AF"><b>插画艺术</b></a><br><sub>465</sub></td>
+    <td align="center" width="14.2%"><a href="https://lukaizj.github.io/prompt-gallery/site/index.html?cat=%E4%BA%BA%E5%83%8F%E5%86%99%E7%9C%9F"><b>人像写真</b></a><br><sub>11,135</sub></td>
+    <td align="center" width="14.2%"><a href="https://lukaizj.github.io/prompt-gallery/site/index.html?cat=%E6%B5%B7%E6%8A%A5%E8%AE%BE%E8%AE%A1"><b>海报设计</b></a><br><sub>4,290</sub></td>
+    <td align="center" width="14.2%"><a href="https://lukaizj.github.io/prompt-gallery/site/index.html?cat=%E9%9A%8F%E6%89%8B%E6%8B%8D"><b>随手拍</b></a><br><sub>2,085</sub></td>
+    <td align="center" width="14.2%"><a href="https://lukaizj.github.io/prompt-gallery/site/index.html?cat=%E6%8F%92%E7%94%BB%E8%89%BA%E6%9C%AF"><b>插画艺术</b></a><br><sub>1,976</sub></td>
+    <td align="center" width="14.2%"><a href="https://lukaizj.github.io/prompt-gallery/site/index.html?cat=%E5%8A%A8%E6%BC%AB%E4%BA%8C%E6%AC%A1%E5%85%83"><b>动漫二次元</b></a><br><sub>1,875</sub></td>
+    <td align="center" width="14.2%"><a href="https://lukaizj.github.io/prompt-gallery/site/index.html?cat=%E6%80%A7%E6%84%9F%E5%86%99%E7%9C%9F"><b>性感写真</b></a><br><sub>1,539</sub></td>
+    <td align="center" width="14.2%"><a href="https://lukaizj.github.io/prompt-gallery/site/index.html?cat=%E4%BA%A7%E5%93%81%E7%94%B5%E5%95%86"><b>产品电商</b></a><br><sub>763</sub></td>
   </tr>
   <tr>
-    <td align="center" width="16.6%"><a href="https://lukaizj.github.io/prompt-gallery/site/index.html?cat=%E5%85%B6%E4%BB%96"><b>其他</b></a><br><sub>199</sub></td>
-    <td align="center" width="16.6%"><a href="https://lukaizj.github.io/prompt-gallery/site/index.html?cat=%E4%BA%A7%E5%93%81%E7%94%B5%E5%95%86"><b>产品电商</b></a><br><sub>137</sub></td>
-    <td align="center" width="16.6%"><a href="https://lukaizj.github.io/prompt-gallery/site/index.html?cat=%E8%BD%A6%E8%BE%86%E6%9C%BA%E6%A2%B0"><b>车辆机械</b></a><br><sub>107</sub></td>
-    <td align="center" width="16.6%"><a href="https://lukaizj.github.io/prompt-gallery/site/index.html?cat=%E6%B8%B8%E6%88%8F"><b>游戏</b></a><br><sub>88</sub></td>
-    <td align="center" width="16.6%"><a href="https://lukaizj.github.io/prompt-gallery/site/index.html?cat=%E5%BB%BA%E7%AD%91%E7%A9%BA%E9%97%B4"><b>建筑空间</b></a><br><sub>64</sub></td>
-    <td align="center" width="16.6%"><a href="https://lukaizj.github.io/prompt-gallery/site/index.html?cat=%E7%94%BB%E9%A3%8E%E5%9B%BE%E9%89%B4"><b>画风图鉴</b></a><br><sub>32</sub></td>
+    <td align="center"><a href="https://lukaizj.github.io/prompt-gallery/site/index.html?cat=%E5%BB%BA%E7%AD%91%E7%A9%BA%E9%97%B4"><b>建筑空间</b></a><br><sub>246</sub></td>
+    <td align="center"><a href="https://lukaizj.github.io/prompt-gallery/site/index.html?cat=%E8%BD%A6%E8%BE%86%E6%9C%BA%E6%A2%B0"><b>车辆机械</b></a><br><sub>235</sub></td>
+    <td align="center"><a href="https://lukaizj.github.io/prompt-gallery/site/index.html?cat=%E8%87%AA%E7%84%B6%E9%A3%8E%E6%99%AF"><b>自然风景</b></a><br><sub>222</sub></td>
+    <td align="center"><a href="https://lukaizj.github.io/prompt-gallery/site/index.html?cat=%E6%B8%B8%E6%88%8F"><b>游戏</b></a><br><sub>179</sub></td>
+    <td align="center"><a href="https://lukaizj.github.io/prompt-gallery/site/index.html?cat=%E4%BF%AE%E5%9B%BE%E7%BC%96%E8%BE%91"><b>修图编辑</b></a><br><sub>82</sub></td>
+    <td align="center"><a href="https://lukaizj.github.io/prompt-gallery/site/index.html?cat=%E7%94%BB%E9%A3%8E%E5%9B%BE%E9%89%B4"><b>画风图鉴</b></a><br><sub>32</sub></td>
+    <td align="center"><a href="https://lukaizj.github.io/prompt-gallery/site/index.html?cat=%E5%85%B6%E4%BB%96"><b>其他</b></a><br><sub>2,376</sub></td>
   </tr>
   <tr>
-    <td align="center" colspan="6"><a href="https://lukaizj.github.io/prompt-gallery/"><b>全部作品 ↗</b></a> <sub>7,563</sub></td>
+    <td align="center" colspan="2"><a href="https://lukaizj.github.io/prompt-gallery/site/index.html?src=curated"><b>仅看精选原库 ↗</b></a> <sub>7,563</sub></td>
+    <td align="center" colspan="3"><a href="https://lukaizj.github.io/prompt-gallery/"><b>全部作品 ↗</b></a> <sub>27,035</sub></td>
+    <td align="center" colspan="2"><a href="https://lukaizj.github.io/prompt-gallery/site/index.html?src=opennana"><b>仅看 OpenNana ↗</b></a> <sub>19,472</sub></td>
   </tr>
 </table>
 
 ## 开放数据
 
-除在线浏览外，仓库内的结构化数据均已按需拆好，可直接取用：
+除在线浏览外，仓库内的结构化数据均已按需拆好且单文件控制在 25 MB 以内，可直接取用：
 
 | 路径 | 说明 |
 | :--- | :--- |
-| [`data/by-category/`](data/by-category/) | 按 12 大类拆分的独立 JSON（如 `poster.json` 海报设计、`product.json` 产品电商、`styles.json` 画风图鉴），按需只取一类 |
-| [`data/works.json`](data/works.json) | 全量 7,563 条作品的完整元数据与提示词 |
-| [`data/catalog.csv`](data/catalog.csv) | 轻量目录清单（标题、分类、尺寸、模型、日期等），适合表格检索与统计 |
-| [`items/`](items/) | 按作品 ID 拆分的单条 `.json` 元数据与 `.txt` 纯文本提示词 |
-| [原图 Release](https://github.com/lukaizj/prompt-gallery/releases/tag/originals-2026-12-24) | 完整高分辨率原图归档（在线页面默认加载 WebP 缩略图以保证速度） |
+| [`data/works.json`](data/works.json) | 精选原库 7,563 条作品的完整元数据与提示词 |
+| [`data/by-category/`](data/by-category/) | 精选原库按大类拆分的独立 JSON（如 `poster.json`、`styles.json`、`product.json`） |
+| [`data/opennana/`](data/opennana/) | 清洗去重并按主题重分类后的 19,472 条 OpenNana 提示词（拆分为 `part-1.json` ~ `part-4.json`） |
+| [`data/catalog.csv`](data/catalog.csv) | 全量 27,035 条轻量目录清单（标题、分类、模型、日期、来源等），适合表格检索与统计 |
+| [`items/`](items/) | 精选原库 7,563 条按 ID 拆分的单条 `.json` 与 `.txt` 纯文本提示词 |
+| [原图 Release](https://github.com/lukaizj/prompt-gallery/releases/tag/originals-2026-12-24) | 精选原库完整高分辨率原图归档（在线页面默认加载 WebP 缩略图以保证速度） |
 
 ## 本地运行
 
@@ -110,7 +114,7 @@ node scripts/verify.js
 
 ## 内容说明
 
-项目用于学习、研究与灵感参考。仓库包含「性感写真」分类，使用前请确认场景适合。图片、提示词与元数据来自个人整理，商用或再发布前请自行核验相关权利。
+项目用于学习、研究与灵感参考。仓库包含「性感写真」分类，使用前请确认场景适合。精选原库图片、提示词与元数据来自个人整理；OpenNana 来源的 19,472 条免费公开图片提示词、模型、标签与示例配图整理自 [OpenNana 公开图库](https://opennana.com/awesome-prompt-gallery)，版权归原作者所有，付费/未解锁内容未抓取。商用或再发布前请自行核验相关权利；如原作者要求移除，请通过 Issue 联系。
 
 ---
 
