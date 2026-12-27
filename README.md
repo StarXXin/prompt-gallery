@@ -38,23 +38,24 @@
 </p>
 
 <p align="center">
-  <sub>收录 27,035 条 AI 图像与完整可复制提示词（精选原库 7,563 条 + 清洗去重重分类后的 OpenNana 19,472 条），统一按 14 个内容大类浏览，支持按来源与模型筛选。</sub>
+  <sub>收录 27,035 条 AI 图像与完整可复制提示词，统一按 14 个内容大类、100 种小类整理，支持按模型筛选、首屏随机漫游与一键复制。</sub>
 </p>
 
 ---
 
 ## 核心特性
 
-- **统一内容大类 + 来源 / 模型筛选**：14 大类、100 种小类按内容主题统一归类；工具栏支持一键切换「精选原库 / OpenNana」来源与「ChatGPT / Nano Banana Pro / SeeDream / Grok…」适用模型，性感写真支持四维标签组合筛选。
-- **首屏依然秒开**：精选原库索引保持 ~530 KB gzip 同步秒出，19,472 条 OpenNana 扩展索引后台异步接入，不阻塞首屏渲染。
+- **统一内容大类 + 多维筛选**：14 大类、100 种小类按内容主题统一归类；工具栏支持按「ChatGPT / Nano Banana Pro / SeeDream / Grok…」适用模型筛选，性感写真支持四维标签组合筛选。
+- **首屏随机漫游 + 一键换一批**：每次进入首页自动呈现全新精选人像组合，不看重复面孔；列表栏支持一键「↻ 换一批」或切回「按收录顺序」。
+- **首屏秒开、后台无感扩容**：核心索引仅 ~530 KB gzip 同步秒出，其余分片索引后台分帧异步接入，不阻塞首屏渲染。
 - **不跳动的自然瀑布流**：最短列自适应排布，加载更多 0 重排；远程图按真实自然宽高比动态贴合不裁头，悬停卡片即可预览并一键复制 Prompt。
-- **全库极速检索**：按 `/` 快捷键直达搜索，标题秒级过滤，提示词按分类与来源并发加载分片，支持浏览器前进 / 后退记忆。
+- **全库极速检索**：按 `/` 快捷键直达搜索，标题秒级过滤，提示词按分类并发加载分片，支持浏览器前进 / 后退记忆。
 - **视频画风图鉴**：收录 32 种 AI 视频画风，详情页带英文副标题、风格关键词胶囊、可点击复制 Hex 色号的色板与艺术要点说明。
 - **3 秒单卡聚光灯随机翻牌**：rAF 锁帧 60fps 流畅抽帧、急刹锁定、金色光晕与「再摇一次 / 回看」历史回溯。
 
 ## 分类概览
 
-<p align="center"><sub>点击任意分类，直达在线画廊对应筛选视图（含精选原库与 OpenNana 合并计数）</sub></p>
+<p align="center"><sub>点击任意分类，直达在线画廊对应筛选视图</sub></p>
 
 <table align="center" width="100%">
   <tr>
@@ -76,9 +77,7 @@
     <td align="center"><a href="https://lukaizj.github.io/prompt-gallery/site/index.html?cat=%E5%85%B6%E4%BB%96"><b>其他</b></a><br><sub>2,376</sub></td>
   </tr>
   <tr>
-    <td align="center" colspan="2"><a href="https://lukaizj.github.io/prompt-gallery/site/index.html?src=curated"><b>仅看精选原库 ↗</b></a> <sub>7,563</sub></td>
-    <td align="center" colspan="3"><a href="https://lukaizj.github.io/prompt-gallery/"><b>全部作品 ↗</b></a> <sub>27,035</sub></td>
-    <td align="center" colspan="2"><a href="https://lukaizj.github.io/prompt-gallery/site/index.html?src=opennana"><b>仅看 OpenNana ↗</b></a> <sub>19,472</sub></td>
+    <td align="center" colspan="7"><a href="https://lukaizj.github.io/prompt-gallery/"><b>浏览全部作品 ↗</b></a> <sub>27,035</sub></td>
   </tr>
 </table>
 
@@ -90,8 +89,7 @@
 | :--- | :--- |
 | [`data/works.json`](data/works.json) | 精选原库 7,563 条作品的完整元数据与提示词 |
 | [`data/by-category/`](data/by-category/) | 精选原库按大类拆分的独立 JSON（如 `poster.json`、`styles.json`、`product.json`） |
-| [`data/opennana/`](data/opennana/) | 清洗去重并按主题重分类后的 19,472 条 OpenNana 提示词（拆分为 `part-1.json` ~ `part-4.json`） |
-| [`data/catalog.csv`](data/catalog.csv) | 全量 27,035 条轻量目录清单（标题、分类、模型、日期、来源等），适合表格检索与统计 |
+| [`data/catalog.csv`](data/catalog.csv) | 全量 27,035 条轻量目录清单（标题、分类、模型、日期等），适合表格检索与统计 |
 | [`items/`](items/) | 精选原库 7,563 条按 ID 拆分的单条 `.json` 与 `.txt` 纯文本提示词 |
 | [原图 Release](https://github.com/lukaizj/prompt-gallery/releases/tag/originals-2026-12-24) | 精选原库完整高分辨率原图归档（在线页面默认加载 WebP 缩略图以保证速度） |
 
@@ -114,7 +112,7 @@ node scripts/verify.js
 
 ## 内容说明
 
-项目用于学习、研究与灵感参考。仓库包含「性感写真」分类，使用前请确认场景适合。精选原库图片、提示词与元数据来自个人整理；OpenNana 来源的 19,472 条免费公开图片提示词、模型、标签与示例配图整理自 [OpenNana 公开图库](https://opennana.com/awesome-prompt-gallery)，版权归原作者所有，付费/未解锁内容未抓取。商用或再发布前请自行核验相关权利；如原作者要求移除，请通过 Issue 联系。
+项目用于学习、研究与灵感参考。仓库包含「性感写真」分类，使用前请确认场景适合。图片、提示词与元数据来自个人整理与收集，商用或再发布前请自行核验相关权利；如有版权问题请通过 Issue 联系处理。
 
 ---
 
