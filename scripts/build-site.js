@@ -136,7 +136,6 @@ const URL_PREFIXES = [
   'https://img.opennana.com/pthumbs/prompts/assets/',
   'https://img.opennana.com/prompts/assets/',
   'images/opennana/',
-  'https://opennana.com/awesome-prompt-gallery/',
 ];
 function packUrl(url) {
   const s = String(url || '');
@@ -156,7 +155,6 @@ const compactOpenRows = openWorks.map((w) => {
   const excerpt = promptLen ? promptStr.replace(/\s+/g, ' ').trim().slice(0, 40) : '';
   const [ip, isuf] = packUrl(w.image);
   const [tp, tsuf] = packUrl(w.thumb);
-  const [, slugSuf] = packUrl(w.sourceUrl || '');
   const facetIdxs = computeFacetsFor(w, onFacetList, onFacetMap);
   const row = [
     String(w.id).replace(/^on-/, ''),
@@ -174,7 +172,6 @@ const compactOpenRows = openWorks.map((w) => {
     w.model ? dictIndex(onModelList, onModelMap, w.model) : null,
     w.date || null,
     w.likes !== undefined ? w.likes : null,
-    slugSuf || null,
     w.keywords || null,
     facetIdxs,
   ];
@@ -694,10 +691,6 @@ dialog[open]{animation:dialogIn .22s var(--ease)}
         <button class="qclear" id="qclear" type="button" aria-label="清空搜索" hidden>×</button>
       </div>
       <div class="field">
-        <label for="src">来源</label>
-        <span class="select-wrap"><select id="src"><option value="">全部来源</option><option value="curated">精选原库</option><option value="opennana">OpenNana</option></select></span>
-      </div>
-      <div class="field">
         <label for="sub">小类</label>
         <span class="select-wrap"><select id="sub"><option value="">全部小类</option></select></span>
       </div>
@@ -789,7 +782,6 @@ dialog[open]{animation:dialogIn .22s var(--ease)}
             <span id="vbackText">回看</span>
           </button>
           <a id="vopen" class="ghost-link" target="_blank" rel="noopener">打开图片 ↗</a>
-          <a id="vsource" class="ghost-link" target="_blank" rel="noopener" hidden>来源 ↗</a>
         </div>
         <p class="keyhint">← → 切换图片 · R 再摇一次 · ESC 关闭</p>
       </div>
@@ -827,7 +819,7 @@ var dlg = byId('dlg'), vstage = byId('vstage'), vstageImg = byId('vstageImg'), v
 var vctx = vcanvas && vcanvas.getContext ? vcanvas.getContext('2d') : null;
 var vambientCtx = vambient && vambient.getContext ? vambient.getContext('2d') : null;
 var vimg = byId('vimg'), vtitle = byId('vtitle'), vtitleEn = byId('vtitleEn'), vstyleBox = byId('vstyleBox'), vmeta = byId('vmeta'), vprompt = byId('vprompt');
-var vopen = byId('vopen'), vsource = byId('vsource'), vcopy = byId('vcopy'), vreroll = byId('vreroll'), vback = byId('vback'), vbackText = byId('vbackText'), vclose = byId('vclose'), vcloseSide = byId('vcloseSide');
+var vopen = byId('vopen'), vcopy = byId('vcopy'), vreroll = byId('vreroll'), vback = byId('vback'), vbackText = byId('vbackText'), vclose = byId('vclose'), vcloseSide = byId('vcloseSide');
 var vprev = byId('vprev'), vnext = byId('vnext'), vcount = byId('vcount'), vfilm = byId('vfilm');
 var vno = byId('vno'), vcat = byId('vcat'), vchars = byId('vchars');
 var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1341,7 +1333,7 @@ function neededPromptShards(){
 function updateListNote(){
   if (!noteEl) return;
   if (openNanaState === 'loading' && state.src !== 'curated') {
-    noteEl.textContent = '后台接入 OpenNana ' + formatCount(OPENNANA_META.count) + ' 条…';
+    noteEl.textContent = '正在同步完整图库…';
     return;
   }
   if (!state.q.trim()) { noteEl.textContent = ''; return; }
@@ -1606,7 +1598,7 @@ function renderGrid(reset){
     renderedCount = target;
   }
   resultsEl.textContent = (filteredWorks.length === 0 && openNanaState === 'loading' && state.src !== 'curated')
-    ? '正在加载 OpenNana 扩展图库…'
+    ? '正在加载完整图库…'
     : ('共 ' + formatCount(filteredWorks.length) + ' 条 · 已显示 ' + formatCount(renderedCount) + ' 条');
   emptyEl.hidden = filteredWorks.length !== 0 || (openNanaState === 'loading' && state.src !== 'curated');
   moreEl.hidden = renderedCount >= filteredWorks.length;
@@ -1844,21 +1836,12 @@ function populateViewer(work){
   }
   addMeta('分类', work.category);
   addMeta('小类', work.subcategory);
-  if (work.sourceName !== 'OpenNana') addMeta('画幅', work.width && work.height ? work.width + ' × ' + work.height : '');
+  if (work.width && work.height) addMeta('画幅', work.width + ' × ' + work.height);
   addMeta('编号', '#' + work.seq);
   if (work.model) addMeta('模型', work.model);
   if (work.date) addMeta('日期', work.date);
   if (work.likes !== undefined) addMeta('热度', '♥ ' + formatCount(work.likes));
   addMeta('图数', currentImages.length + ' 张');
-  if (work.sourceName) addMeta('来源', work.sourceName);
-  if (work.sourceUrl) {
-    vsource.href = work.sourceUrl;
-    vsource.hidden = false;
-    vsource.textContent = (work.sourceName || '原始') + ' ↗';
-  } else {
-    vsource.hidden = true;
-    vsource.removeAttribute('href');
-  }
   syncRerollState();
   buildFilm();
   setViewerImage(0);
@@ -2262,16 +2245,14 @@ function loadOpenNanaExpansion(){
           promptLen: x[9],
           promptShard: sh[x[10]] || '',
           source: 'opennana',
-          sourceName: 'OpenNana',
         };
         if (x[11]) o.excerpt = x[11];
         if (x[12] != null) o.model = m[x[12]];
         if (x[13]) o.date = x[13];
         if (x[14] != null) o.likes = x[14];
-        if (x[15]) o.sourceUrl = p[4] + x[15];
-        if (x[16]) o.keywords = x[16];
-        if (x[17]) {
-          var fi = x[17], fa = new Array(fi.length);
+        if (x[15]) o.keywords = x[15];
+        if (x[16]) {
+          var fi = x[16], fa = new Array(fi.length);
           for (var k = 0; k < fi.length; k++) fa[k] = fk[fi[k]];
           o.facets = fa;
           o._tagSet = new Set(fa);
@@ -2314,7 +2295,7 @@ function loadOpenNanaExpansion(){
     openNanaState = 'error';
     updateListNote();
     if (filteredWorks.length === 0) {
-      resultsEl.textContent = '共 0 条 · OpenNana 扩展图库加载失败';
+      resultsEl.textContent = '共 0 条 · 完整图库加载失败';
       emptyEl.hidden = false;
     }
   });

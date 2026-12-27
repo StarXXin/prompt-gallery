@@ -40,4 +40,4 @@
 - 卡片 hover：img scale 1.035 (650ms ease-out-quart)、渐变/peek/quick-copy 淡入 200–300ms
 - dialog 进入 220ms fade+translate+scale；shimmer 1.8s 仅加载中
 - prefers-reduced-motion: 全局关闭动画过渡
-- 扩展图库复用同一套画廊、详情与翻牌组件：按内容归并至 14 个统一分类，工具栏提供「来源 / 模型」筛选；首屏同步加载 `site/works.js`（7,563 条精选原库），后台异步分帧加载扩展索引（19,472 条）；卡片无预设宽高时按图片 `naturalWidth / naturalHeight` 动态自适应比例；原文按分片按需读取。
+- 扩展图库复用同一套画廊、详情与翻牌组件：按内容归并至 14 个统一分类，工具栏提供「小类 / 模型」筛选；首屏同步加载 `site/works.js`（7,563 条核心索引），后台异步分帧加载扩展索引（19,472 条）；卡片无预设宽高时按图片 `naturalWidth / naturalHeight` 动态自适应比例；原文按分片按需读取。
