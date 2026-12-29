@@ -108,9 +108,9 @@ body.is-entering .shell{opacity:.12;transform:translateY(8px)}
 .mast-row{display:flex;justify-content:space-between;align-items:flex-end;gap:28px 40px;flex-wrap:wrap}
 .mast-title{font-family:var(--serif);font-weight:500;font-size:clamp(2.9rem,6.3vw,5.6rem);line-height:.98;letter-spacing:-.02em;margin:0;color:var(--fg)}
 .mast-title em{font-style:italic;font-weight:400;color:var(--accent)}
-.mast-aside{max-width:310px;padding-bottom:6px}
+.mast-aside{max-width:360px;padding-bottom:6px}
 .mast-sub{margin:0 0 14px;color:var(--fg-2);font-size:13px;line-height:1.85}
-.mast-links{display:flex;gap:18px;flex-wrap:wrap}
+.mast-links{display:flex;gap:10px 16px;flex-wrap:wrap}
 .mast-link{font:11px/1 var(--mono);letter-spacing:.08em;color:var(--fg-2);text-decoration:none;border:0;border-bottom:1px solid var(--line);background:none;padding:0 0 4px;transition:color .18s,border-color .18s}
 .mast-link.is-accent{color:var(--accent-2);border-bottom-color:oklch(0.80 0.075 80 / .55)}
 .mast-link span{display:inline-block;transition:transform .2s var(--ease)}
@@ -140,6 +140,11 @@ dialog.contact-dlg{width:min(430px,92vw);max-height:90vh;padding:0;border:1px so
 .cdlg-mp{margin-top:12px;padding:12px;border-radius:12px;background:var(--surface);border:1px solid var(--line-soft);text-align:center}
 .cdlg-mp img{display:block;width:100%;height:auto;border-radius:8px}
 .cdlg-mp p{margin:8px 0 0;font-size:11.5px;color:var(--fg-3)}
+.cdlg-proj{margin-top:10px;padding:11px 13px;display:flex;align-items:center;justify-content:space-between;gap:10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--fg);text-decoration:none;transition:border-color .18s,background .18s}
+.cdlg-proj:hover{border-color:var(--accent);background:var(--surface-2)}
+.cdlg-proj-t{display:block;font-size:12.5px;font-weight:600;color:var(--accent-2);line-height:1.35}
+.cdlg-proj-s{display:block;margin-top:2px;font-size:11px;color:var(--fg-3);line-height:1.4}
+.cdlg-proj-arr{color:var(--accent);font-size:13px;flex:0 0 auto}
 
 .toolbar{position:sticky;top:0;z-index:var(--z-sticky);display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:14px 0;background:oklch(0.145 0.006 75 / .90);backdrop-filter:blur(14px);border-bottom:1px solid var(--line-soft)}
 .search-wrap{position:relative;flex:1 1 200px;display:flex;align-items:center;gap:8px;min-width:180px;height:42px;padding:0 10px 0 12px;background:var(--surface);border:1px solid var(--line);border-radius:10px;transition:border-color .18s}
@@ -460,6 +465,7 @@ dialog[open]{animation:dialogIn .22s var(--ease)}
           <div class="mast-links">
             <a class="mast-link" href="https://github.com/lukaizj/prompt-gallery" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
             <a class="mast-link" href="https://github.com/lukaizj/prompt-gallery/releases" target="_blank" rel="noopener">原图 Release <span aria-hidden="true">↗</span></a>
+            <a class="mast-link" href="https://github.com/lukaizj/gzh-article-pipeline" target="_blank" rel="noopener" title="同作者开源：微信公众号 AI 自动写稿排版推送 Skill">公众号写稿 Skill <span aria-hidden="true">↗</span></a>
             <button type="button" class="mast-link is-accent" data-open-contact="1">公众号 / 加微信 <span aria-hidden="true">✦</span></button>
           </div>
         </div>
@@ -606,6 +612,13 @@ dialog[open]{animation:dialogIn .22s var(--ease)}
       <img src="../assets/mp-qidian-card.png" alt="微信搜一搜：奇点造物所" loading="lazy">
       <p>关注公众号「奇点造物所」· 记录 AI 工具实测、踩坑日常与画廊更新</p>
     </div>
+    <a class="cdlg-proj" href="https://github.com/lukaizj/gzh-article-pipeline" target="_blank" rel="noopener">
+      <span>
+        <span class="cdlg-proj-t">同作者开源 · 公众号自动写稿 Skill</span>
+        <span class="cdlg-proj-s">gzh-article-pipeline：选题、AI 封面配图、排版到推草稿箱闭环</span>
+      </span>
+      <span class="cdlg-proj-arr" aria-hidden="true">↗</span>
+    </a>
   </div>
 </dialog>
 
