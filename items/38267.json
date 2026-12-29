@@ -11,5 +11,8 @@
   "date": "2026-12-29",
   "likes": 0,
   "person": false,
-  "seq": 7564
+  "seq": 7564,
+  "extraImages": [
+    "images/extra/38267-1.jpg"
+  ]
 }
