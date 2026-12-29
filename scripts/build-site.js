@@ -132,10 +132,7 @@ const compactCuratedRows = curatedWorks.map((w) => {
 
 // 2) 后台异步扩展包 site/works-opennana.json（URL 公共前缀表 + 字典压缩，不阻塞首屏）
 const URL_PREFIXES = [
-  'https://img.opennana.com/pthumbs/https://img.opennana.com/prompts/assets/',
-  'https://img.opennana.com/pthumbs/prompts/assets/',
-  'https://img.opennana.com/prompts/assets/',
-  'images/opennana/',
+  'https://lukaizj.github.io/prompt-gallery-media/t/',
 ];
 function packUrl(url) {
   const s = String(url || '');
@@ -154,7 +151,8 @@ const compactOpenRows = openWorks.map((w) => {
   const promptLen = promptStr.trim() ? promptStr.length : 0;
   const excerpt = promptLen ? promptStr.replace(/\s+/g, ' ').trim().slice(0, 40) : '';
   const [ip, isuf] = packUrl(w.image);
-  const [tp, tsuf] = packUrl(w.thumb);
+  const sameThumb = w.thumb === w.image;
+  const [tp, tsuf] = sameThumb ? [null, null] : packUrl(w.thumb);
   const facetIdxs = computeFacetsFor(w, onFacetList, onFacetMap);
   const row = [
     String(w.id).replace(/^on-/, ''),
@@ -2233,6 +2231,8 @@ function loadOpenNanaExpansion(){
       for (; idx < end; idx++) {
         var x = r[idx];
         var id = 'on-' + x[0];
+        var imgUrl = expandUrl(x[7], x[8]);
+        var thumbUrl = x[10] == null ? imgUrl : expandUrl(x[9], x[10]);
         var o = {
           id: id,
           seq: x[1],
@@ -2241,8 +2241,8 @@ function loadOpenNanaExpansion(){
           subcategory: s[x[4]] || '',
           width: x[5] || 0,
           height: x[6] || 0,
-          image: expandUrl(x[7], x[8]),
-          thumb: expandUrl(x[9], x[10]),
+          image: imgUrl,
+          thumb: thumbUrl,
           hasPrompt: x[11] > 0,
           promptLen: x[11],
           promptShard: sh[x[12]] || '',
