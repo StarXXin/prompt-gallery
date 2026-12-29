@@ -16,7 +16,7 @@ self.addEventListener('fetch', (e) => {
             cache.keys().then((keys) => keys.forEach((k) => {
               if (/\/works\.js/.test(new URL(k.url).pathname) && k.url !== req.url) cache.delete(k);
             }));
-            cache.put(req, res.clone());
+            cache.put(req, res.clone()).catch(() => {});
           }
           return res;
         });

@@ -292,7 +292,7 @@ self.addEventListener('fetch', (e) => {
             cache.keys().then((keys) => keys.forEach((k) => {
               if (/\\/works\\.js/.test(new URL(k.url).pathname) && k.url !== req.url) cache.delete(k);
             }));
-            cache.put(req, res.clone());
+            cache.put(req, res.clone()).catch(() => {});
           }
           return res;
         });
@@ -874,7 +874,7 @@ function cachedFetchJson(url, opts){
       if (hit) return hit.json();
       return fetch(url, opts).then(function(res){
         if (!res.ok) throw new Error('HTTP ' + res.status);
-        try { cache.put(url, res.clone()); } catch (e) {}
+        try { var putP = cache.put(url, res.clone()); if (putP && putP.catch) putP.catch(function(){}); } catch (e) {}
         return res.json();
       });
     });
@@ -2815,7 +2815,7 @@ vback.addEventListener('click', function(){
   syncRollHistoryBtn();
 });
 dlg.addEventListener('click', function(event){ if (event.target === dlg) closeViewer(); });
-dlg.addEventListener('close', function(){ cancelRoll(); if (lastTrigger && typeof lastTrigger.focus === 'function') lastTrigger.focus(); });
+dlg.addEventListener('close', function(){ cancelRoll(); if (lastTrigger && typeof lastTrigger.focus === 'function') { try { lastTrigger.focus({preventScroll:true}); } catch (e) { lastTrigger.focus(); } } });
 document.addEventListener('keydown', function(event){
   if (!dlg.open) {
     if (event.key === '/' && !isTypingTarget(event.target)) { event.preventDefault(); qEl.focus(); }
