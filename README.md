@@ -3,6 +3,7 @@
     <img src="assets/singularity-logo.png" alt="奇点造物所 Prompt Gallery" width="112">
   </a>
   <h1>Prompt Gallery</h1>
+  <p><b>简体中文</b> · <a href="README.en.md">English</a></p>
   <p><b>为灵感而编的 AI 图像与提示词档案</b></p>
   <p>
     <a href="https://github.com/lukaizj/prompt-gallery/stargazers"><img src="https://img.shields.io/github/stars/lukaizj/prompt-gallery?style=flat-square&label=Stars&color=c9a96e&labelColor=181614" alt="GitHub Stars"></a>
@@ -47,9 +48,9 @@
 
 - **统一内容大类 + 多维筛选**：14 大类、100 种小类按内容主题统一归类；工具栏支持按「ChatGPT / Nano Banana Pro / SeeDream / Grok…」适用模型筛选，性感写真支持四维标签组合筛选。
 - **首屏随机漫游 + 一键换一批**：每次进入首页自动呈现全新精选人像组合，不看重复面孔；列表栏支持一键「↻ 换一批」或切回「按收录顺序」。
-- **首屏秒开、后台无感扩容**：核心索引仅 ~530 KB gzip 同步秒出，其余分片索引后台分帧异步接入，不阻塞首屏渲染。
-- **不跳动的自然瀑布流**：最短列自适应排布，加载更多 0 重排；远程图按真实自然宽高比动态贴合不裁头，悬停卡片即可预览并一键复制 Prompt。
-- **全库极速检索**：按 `/` 快捷键直达搜索，标题秒级过滤，提示词按分类并发加载分片，支持浏览器前进 / 后退记忆。
+- **首屏秒开 + 本地持久化缓存**：核心索引仅 ~530 KB gzip 同步秒出，其余分片后台异步接入，配合内容哈希 `Cache Storage` 与轻量 `Service Worker` 实现复访零网络秒开。
+- **不跳动的自然瀑布流 + 触底自动续载**：最短列自适应排布，全部 27,035 张图预计算精确画幅 0 跳动；支持触底自动续载、悬停预览与一键复制 Prompt。
+- **中英同义词检索 + 本地收藏与相似推荐**：按 `/` 快捷键直达搜索，内置中英同义词与多词组合匹配；支持本地收藏夹（`?cat=fav`）、一键导出提示词 `.txt`，以及详情弹窗底部 6 张相似推荐。
 - **视频画风图鉴**：收录 32 种 AI 视频画风，详情页带英文副标题、风格关键词胶囊、可点击复制 Hex 色号的色板与艺术要点说明。
 - **3 秒单卡聚光灯随机翻牌**：rAF 锁帧 60fps 流畅抽帧、急刹锁定、金色光晕与「再摇一次 / 回看」历史回溯。
 
@@ -109,6 +110,10 @@ python3 -m http.server 8000
 node scripts/build-site.js
 node scripts/verify.js
 ```
+
+## 同作者开源
+
+也在维护 **[gzh-article-pipeline](https://github.com/lukaizj/gzh-article-pipeline)** ![Stars](https://img.shields.io/github/stars/lukaizj/gzh-article-pipeline?style=flat-square&color=c9a96e&labelColor=181614) — 微信公众号 AI 全自动写稿、封面配图、质检排版与草稿箱推送闭环 Skill。
 
 ## 内容说明
 
