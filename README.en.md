@@ -146,7 +146,7 @@ This repository is curated and collected for learning, research, and creative in
     <th align="center" width="50%">Sponsor</th>
   </tr>
   <tr>
-    <td align="center"><img src="assets/wechat-group-1230.jpg" width="160" alt="AI Tools WeChat Group" /></td>
+    <td align="center"><img src="assets/wechat-group-0105.jpg" width="160" alt="AI Tools WeChat Group" /></td>
     <td align="center"><img src="assets/sponsor.png" width="160" alt="WeChat Sponsor" /></td>
   </tr>
   <tr>

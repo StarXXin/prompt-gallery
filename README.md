@@ -146,7 +146,7 @@ node scripts/verify.js
     <th align="center" width="50%">赞赏支持</th>
   </tr>
   <tr>
-    <td align="center"><img src="assets/wechat-group-1230.jpg" width="160" alt="奇点造物所 AI 好用工具交流群" /></td>
+    <td align="center"><img src="assets/wechat-group-0105.jpg" width="160" alt="奇点造物所 AI 好用工具交流群" /></td>
     <td align="center"><img src="assets/sponsor.png" width="160" alt="微信赞赏支持" /></td>
   </tr>
   <tr>
