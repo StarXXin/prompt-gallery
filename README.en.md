@@ -16,6 +16,10 @@
     <a href="https://lukaizj.github.io/prompt-gallery/">
       <img src="https://img.shields.io/badge/Try%20Now-Open%20Live%20Gallery%20%E2%86%97-c9a96e?style=for-the-badge&labelColor=181614" alt="Open Live Gallery">
     </a>
+    &nbsp;
+    <a href="https://lukaizj.github.io/video-prompt-hub/">
+      <img src="https://img.shields.io/badge/Sister%20Site-Video%20Prompt%20Hub%206%2C279%20%E2%86%97-4fbf6a?style=for-the-badge&labelColor=181614" alt="Open Sister Site Video Prompt Hub">
+    </a>
   </p>
   <p>
     <a href="#categories">Categories</a>
@@ -111,9 +115,10 @@ node scripts/build-site.js
 node scripts/verify.js
 ```
 
-## Companion Project
+## Companion Projects
 
-Also building **[gzh-article-pipeline](https://github.com/lukaizj/gzh-article-pipeline)** ![Stars](https://img.shields.io/github/stars/lukaizj/gzh-article-pipeline?style=flat-square&color=c9a96e&labelColor=181614) — an end-to-end AI skill for WeChat Official Account publishing (topic ideation, cover generation, de-AI rewriting, layout, and draft push).
+- **[Video Prompt Hub](https://github.com/lukaizj/video-prompt-hub)** ![Stars](https://img.shields.io/github/stars/lukaizj/video-prompt-hub?style=flat-square&color=c9a96e&labelColor=181614) — 6,279 curated AI video prompts with real previews across 15 categories / 79 models + 377 Muse zone entries, with a **[Live Video Gallery ↗](https://lukaizj.github.io/video-prompt-hub/)**.
+- **[gzh-article-pipeline](https://github.com/lukaizj/gzh-article-pipeline)** ![Stars](https://img.shields.io/github/stars/lukaizj/gzh-article-pipeline?style=flat-square&color=c9a96e&labelColor=181614) — an end-to-end AI skill for WeChat Official Account publishing (topic ideation, cover generation, de-AI rewriting, layout, and draft push).
 
 ## Content Notice
 

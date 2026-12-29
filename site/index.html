@@ -108,15 +108,19 @@ body.is-entering .shell{opacity:.12;transform:translateY(8px)}
 .mast-row{display:flex;justify-content:space-between;align-items:flex-end;gap:28px 40px;flex-wrap:wrap}
 .mast-title{font-family:var(--serif);font-weight:500;font-size:clamp(2.9rem,6.3vw,5.6rem);line-height:.98;letter-spacing:-.02em;margin:0;color:var(--fg)}
 .mast-title em{font-style:italic;font-weight:400;color:var(--accent)}
-.mast-aside{max-width:360px;padding-bottom:6px}
+.mast-aside{max-width:390px;padding-bottom:6px}
 .mast-sub{margin:0 0 14px;color:var(--fg-2);font-size:13px;line-height:1.85}
-.mast-links{display:flex;gap:10px 16px;flex-wrap:wrap}
+.mast-links{display:flex;gap:10px 15px;flex-wrap:wrap}
 .mast-link{font:11px/1 var(--mono);letter-spacing:.08em;color:var(--fg-2);text-decoration:none;border:0;border-bottom:1px solid var(--line);background:none;padding:0 0 4px;transition:color .18s,border-color .18s}
 .mast-link.is-accent{color:var(--accent-2);border-bottom-color:oklch(0.80 0.075 80 / .55)}
 .mast-link span{display:inline-block;transition:transform .2s var(--ease)}
 .mast-link:hover{color:var(--accent);border-color:var(--accent)}
 .mast-link:hover span{transform:translate(2px,-2px)}
-.side-cta{margin:14px 4px 0;padding:11px 12px;width:calc(100% - 8px);display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid oklch(0.80 0.075 80 / .28);border-radius:10px;background:linear-gradient(135deg,oklch(0.22 0.014 78 / .72),oklch(0.18 0.006 75 / .9));color:var(--fg);text-align:left;transition:border-color .18s,transform .18s,background .18s}
+.side-sister{margin:12px 4px 0;padding:10px 12px;width:calc(100% - 8px);display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid oklch(0.72 0.11 148 / .32);border-radius:10px;background:linear-gradient(135deg,oklch(0.21 0.02 148 / .55),oklch(0.18 0.006 75 / .9));color:var(--fg);text-decoration:none;transition:border-color .18s,transform .18s,background .18s}
+.side-sister:hover{border-color:oklch(0.76 0.12 148 / .75);transform:translateY(-1px);background:linear-gradient(135deg,oklch(0.24 0.03 148 / .72),oklch(0.19 0.008 75 / .95))}
+.side-sister-t{display:block;font-size:12px;font-weight:600;color:oklch(0.84 0.10 148);line-height:1.35}
+.side-sister-s{display:block;margin-top:2px;font-size:10.5px;color:var(--fg-3);line-height:1.35}
+.side-cta{margin:8px 4px 0;padding:11px 12px;width:calc(100% - 8px);display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid oklch(0.80 0.075 80 / .28);border-radius:10px;background:linear-gradient(135deg,oklch(0.22 0.014 78 / .72),oklch(0.18 0.006 75 / .9));color:var(--fg);text-align:left;transition:border-color .18s,transform .18s,background .18s}
 .side-cta:hover{border-color:var(--accent);transform:translateY(-1px);background:linear-gradient(135deg,oklch(0.25 0.02 78 / .85),oklch(0.19 0.008 75 / .95))}
 .side-cta-t{display:block;font-size:12.5px;font-weight:600;color:var(--accent-2);line-height:1.35}
 .side-cta-s{display:block;margin-top:2px;font-size:10.5px;color:var(--fg-3);line-height:1.35}
@@ -150,6 +154,11 @@ dialog.contact-dlg{width:min(520px,94vw);max-height:92vh;padding:0;border:1px so
 .cdlg-proj-t{display:block;font-size:12.5px;font-weight:600;color:var(--accent-2);line-height:1.35}
 .cdlg-proj-s{display:block;margin-top:2px;font-size:11px;color:var(--fg-3);line-height:1.4}
 .cdlg-proj-arr{color:var(--accent);font-size:13px;flex:0 0 auto}
+.cdlg-proj-row{margin-top:10px;padding:11px 13px;border-radius:10px;border:1px solid oklch(0.72 0.11 148 / .32);background:var(--surface);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.cdlg-proj-links{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto}
+.cdlg-proj-pill{display:inline-flex;align-items:center;height:26px;padding:0 9px;border-radius:999px;border:1px solid var(--line);background:var(--bg-2);color:var(--fg-2);font-size:11px;text-decoration:none;transition:border-color .16s,color .16s}
+.cdlg-proj-pill.is-primary{border-color:oklch(0.72 0.11 148 / .55);color:oklch(0.84 0.10 148)}
+.cdlg-proj-pill:hover{border-color:var(--accent);color:var(--accent-2)}
 
 .toolbar{position:sticky;top:0;z-index:var(--z-sticky);display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:14px 0;background:oklch(0.145 0.006 75 / .90);backdrop-filter:blur(14px);border-bottom:1px solid var(--line-soft)}
 .search-wrap{position:relative;flex:1 1 200px;display:flex;align-items:center;gap:8px;min-width:180px;height:42px;padding:0 10px 0 12px;background:var(--surface);border:1px solid var(--line);border-radius:10px;transition:border-color .18s}
@@ -362,7 +371,7 @@ dialog[open]{animation:dialogIn .22s var(--ease)}
   .brand img{width:34px;height:36px}
   .brand-cn{font-size:15px}
   .brand-en{font-size:8px}
-  .side-label,.side-cta,.side-foot{display:none}
+  .side-label,.side-sister,.side-cta,.side-foot{display:none}
   .cats{flex-direction:row;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
   .cats::-webkit-scrollbar{display:none}
   .tab{width:auto;flex:0 0 auto;padding:7px 12px;border:1px solid var(--line);border-radius:999px;font-size:12.5px;gap:6px}
@@ -451,6 +460,13 @@ dialog[open]{animation:dialogIn .22s var(--ease)}
     </a>
     <div class="side-label"><span>分类索引</span><span>INDEX</span></div>
     <nav class="cats" id="cats" aria-label="按分类筛选"></nav>
+    <a class="side-sister" href="https://lukaizj.github.io/video-prompt-hub/" target="_blank" rel="noopener">
+      <span>
+        <span class="side-sister-t">姐妹站 · 视频提示词画廊</span>
+        <span class="side-sister-s">6,279 条视频 Prompt · 含 Muse 专区</span>
+      </span>
+      <span class="side-cta-arr" aria-hidden="true">↗</span>
+    </a>
     <button type="button" class="side-cta" data-open-contact="1">
       <span>
         <span class="side-cta-t">公众号 / 加主理人微信</span>
@@ -468,6 +484,8 @@ dialog[open]{animation:dialogIn .22s var(--ease)}
         <div class="mast-aside">
           <p class="mast-sub">为灵感而编的 AI 图像与提示词档案，持续更新中。每一张图，都带着完整的创作指令。</p>
           <div class="mast-links">
+            <a class="mast-link is-accent" href="https://lukaizj.github.io/video-prompt-hub/" target="_blank" rel="noopener" title="姐妹站：6,279 条 AI 视频提示词在线画廊">视频提示词站 <span aria-hidden="true">↗</span></a>
+            <a class="mast-link" href="https://github.com/lukaizj/video-prompt-hub" target="_blank" rel="noopener" title="Video Prompt Hub GitHub 仓库">视频库 GitHub <span aria-hidden="true">↗</span></a>
             <a class="mast-link" href="https://github.com/lukaizj/prompt-gallery" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
             <a class="mast-link" href="https://github.com/lukaizj/prompt-gallery/releases" target="_blank" rel="noopener">原图 Release <span aria-hidden="true">↗</span></a>
             <a class="mast-link" href="https://github.com/lukaizj/gzh-article-pipeline" target="_blank" rel="noopener" title="同作者开源：微信公众号 AI 自动写稿排版推送 Skill">公众号写稿 Skill <span aria-hidden="true">↗</span></a>
@@ -628,6 +646,16 @@ dialog[open]{animation:dialogIn .22s var(--ease)}
     <div class="cdlg-mp">
       <img src="../assets/mp-qidian-card.png" alt="微信搜一搜：奇点造物所" loading="lazy">
       <p>关注公众号「奇点造物所」· 记录 AI 工具实测、踩坑日常与画廊更新</p>
+    </div>
+    <div class="cdlg-proj-row">
+      <span>
+        <span class="cdlg-proj-t">姐妹站 · Video Prompt Hub</span>
+        <span class="cdlg-proj-s">6,279 条带真实画面的 AI 视频提示词暗房画廊（含 Muse 专区）</span>
+      </span>
+      <span class="cdlg-proj-links">
+        <a class="cdlg-proj-pill is-primary" href="https://lukaizj.github.io/video-prompt-hub/" target="_blank" rel="noopener">在线站 ↗</a>
+        <a class="cdlg-proj-pill" href="https://github.com/lukaizj/video-prompt-hub" target="_blank" rel="noopener">GitHub ↗</a>
+      </span>
     </div>
     <a class="cdlg-proj" href="https://github.com/lukaizj/gzh-article-pipeline" target="_blank" rel="noopener">
       <span>

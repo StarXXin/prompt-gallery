@@ -16,6 +16,10 @@
     <a href="https://lukaizj.github.io/prompt-gallery/">
       <img src="https://img.shields.io/badge/%E7%AB%8B%E5%8D%B3%E4%BD%93%E9%AA%8C-%E6%89%93%E5%BC%80%E5%9C%A8%E7%BA%BF%E7%94%BB%E5%BB%8A%20%E2%86%97-c9a96e?style=for-the-badge&labelColor=181614" alt="打开在线画廊">
     </a>
+    &nbsp;
+    <a href="https://lukaizj.github.io/video-prompt-hub/">
+      <img src="https://img.shields.io/badge/%E5%A7%90%E5%A6%B9%E7%AB%99-%E8%A7%86%E9%A2%91%E6%8F%90%E7%A4%BA%E8%AF%8D%E7%94%BB%E5%BB%8A%206%2C279%20%E6%9D%A1%20%E2%86%97-4fbf6a?style=for-the-badge&labelColor=181614" alt="打开姐妹站 Video Prompt Hub">
+    </a>
   </p>
   <p>
     <a href="#分类概览">分类直达</a>
@@ -113,7 +117,8 @@ node scripts/verify.js
 
 ## 同作者开源
 
-也在维护 **[gzh-article-pipeline](https://github.com/lukaizj/gzh-article-pipeline)** ![Stars](https://img.shields.io/github/stars/lukaizj/gzh-article-pipeline?style=flat-square&color=c9a96e&labelColor=181614) — 微信公众号 AI 全自动写稿、封面配图、质检排版与草稿箱推送闭环 Skill。
+- **[Video Prompt Hub](https://github.com/lukaizj/video-prompt-hub)** ![Stars](https://img.shields.io/github/stars/lukaizj/video-prompt-hub?style=flat-square&color=c9a96e&labelColor=181614) — 6,279 条带真实画面的 AI 视频提示词暗房画廊（15 大类 / 79 模型 + 377 条 Muse 专区），支持 **[在线站直接体验 ↗](https://lukaizj.github.io/video-prompt-hub/)**。
+- **[gzh-article-pipeline](https://github.com/lukaizj/gzh-article-pipeline)** ![Stars](https://img.shields.io/github/stars/lukaizj/gzh-article-pipeline?style=flat-square&color=c9a96e&labelColor=181614) — 微信公众号 AI 全自动写稿、封面配图、质检排版与草稿箱推送闭环 Skill。
 
 ## 内容说明
 
