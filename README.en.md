@@ -4,10 +4,10 @@
   </a>
   <h1>Prompt Gallery</h1>
   <p><a href="README.md">简体中文</a> · <b>English</b></p>
-  <p><b>A curated archive of 27,035 AI images &amp; copy-ready prompts for visual inspiration</b></p>
+  <p><b>A curated archive of 27,036 AI images &amp; copy-ready prompts for visual inspiration</b></p>
   <p>
     <a href="https://github.com/lukaizj/prompt-gallery/stargazers"><img src="https://img.shields.io/github/stars/lukaizj/prompt-gallery?style=flat-square&label=Stars&color=c9a96e&labelColor=181614" alt="GitHub Stars"></a>
-    <img src="https://img.shields.io/badge/Prompts-27%2C035-c9a96e?style=flat-square&labelColor=181614" alt="27,035 Prompts">
+    <img src="https://img.shields.io/badge/Prompts-27%2C036-c9a96e?style=flat-square&labelColor=181614" alt="27,036 Prompts">
     <img src="https://img.shields.io/badge/Categories-14%20Main%20%C2%B7%20100%20Sub-44403c?style=flat-square&labelColor=181614" alt="14 Categories · 100 Subcategories">
     <img src="https://img.shields.io/badge/Status-Continuously%20Updated-44403c?style=flat-square&labelColor=181614" alt="Continuously Updated">
     <a href="https://linux.do"><img src="https://img.shields.io/badge/LINUX%20DO-Community-F5B041.svg?style=flat-square&labelColor=181614" alt="LINUX DO" /></a>
@@ -39,7 +39,7 @@
 </p>
 
 <p align="center">
-  <sub>27,035 curated AI images and full copy-ready prompts organized across 14 categories and 100 subcategories — with model filters, bilingual search, local favorites, and one-click copy.</sub>
+  <sub>27,036 curated AI images and full copy-ready prompts organized across 14 categories and 100 subcategories — with model filters, bilingual search, local favorites, and one-click copy.</sub>
 </p>
 
 ---
@@ -65,7 +65,7 @@
     <td align="center" width="14.2%"><a href="https://lukaizj.github.io/prompt-gallery/site/index.html?cat=%E9%9A%8F%E6%89%8B%E6%8B%8D"><b>Snapshots</b></a><br><sub>2,085</sub></td>
     <td align="center" width="14.2%"><a href="https://lukaizj.github.io/prompt-gallery/site/index.html?cat=%E6%8F%92%E7%94%BB%E8%89%BA%E6%9C%AF"><b>Illustration</b></a><br><sub>1,976</sub></td>
     <td align="center" width="14.2%"><a href="https://lukaizj.github.io/prompt-gallery/site/index.html?cat=%E5%8A%A8%E6%BC%AB%E4%BA%8C%E6%AC%A1%E5%85%83"><b>Anime</b></a><br><sub>1,875</sub></td>
-    <td align="center" width="14.2%"><a href="https://lukaizj.github.io/prompt-gallery/site/index.html?cat=%E6%80%A7%E6%84%9F%E5%86%99%E7%9C%9F"><b>Glamour</b></a><br><sub>1,539</sub></td>
+    <td align="center" width="14.2%"><a href="https://lukaizj.github.io/prompt-gallery/site/index.html?cat=%E6%80%A7%E6%84%9F%E5%86%99%E7%9C%9F"><b>Glamour</b></a><br><sub>1,540</sub></td>
     <td align="center" width="14.2%"><a href="https://lukaizj.github.io/prompt-gallery/site/index.html?cat=%E4%BA%A7%E5%93%81%E7%94%B5%E5%95%86"><b>Product</b></a><br><sub>763</sub></td>
   </tr>
   <tr>
@@ -78,7 +78,7 @@
     <td align="center"><a href="https://lukaizj.github.io/prompt-gallery/site/index.html?cat=%E5%85%B6%E4%BB%96"><b>Other</b></a><br><sub>2,376</sub></td>
   </tr>
   <tr>
-    <td align="center" colspan="7"><a href="https://lukaizj.github.io/prompt-gallery/"><b>Browse All Works ↗</b></a> <sub>27,035</sub></td>
+    <td align="center" colspan="7"><a href="https://lukaizj.github.io/prompt-gallery/"><b>Browse All Works ↗</b></a> <sub>27,036</sub></td>
   </tr>
 </table>
 
@@ -88,9 +88,9 @@ Beyond the live web gallery, structured datasets are cleanly sharded (every sing
 
 | Path | Description |
 | :--- | :--- |
-| [`data/works.json`](data/works.json) | Full metadata and prompts for the 7,563 core works |
+| [`data/works.json`](data/works.json) | Full metadata and prompts for the 7,564 core works |
 | [`data/by-category/`](data/by-category/) | Per-category JSON exports (e.g. `poster.json`, `styles.json`, `product.json`) |
-| [`data/catalog.csv`](data/catalog.csv) | Lightweight catalog of all 27,035 works (title, category, model, date) for spreadsheet search & stats |
+| [`data/catalog.csv`](data/catalog.csv) | Lightweight catalog of all 27,036 works (title, category, model, date) for spreadsheet search & stats |
 | [`items/`](items/) | Individual `.json` and `.txt` prompt files indexed by work ID |
 | [Originals Releases (All 27,035 Images)](https://github.com/lukaizj/prompt-gallery/releases) | Full-resolution original image archives ([Part 1: 7,563 images](https://github.com/lukaizj/prompt-gallery/releases/tag/originals-2026-12-24) + [Part 2: 19,472 images](https://github.com/lukaizj/prompt-gallery/releases/tag/originals-2026-12-29), with `SHA256SUMS.txt`) |
 

@@ -7,7 +7,7 @@
   <p><b>为灵感而编的 AI 图像与提示词档案</b></p>
   <p>
     <a href="https://github.com/lukaizj/prompt-gallery/stargazers"><img src="https://img.shields.io/github/stars/lukaizj/prompt-gallery?style=flat-square&label=Stars&color=c9a96e&labelColor=181614" alt="GitHub Stars"></a>
-    <img src="https://img.shields.io/badge/Prompts-27%2C035-c9a96e?style=flat-square&labelColor=181614" alt="27,035 Prompts">
+    <img src="https://img.shields.io/badge/Prompts-27%2C036-c9a96e?style=flat-square&labelColor=181614" alt="27,036 Prompts">
     <img src="https://img.shields.io/badge/Categories-14%20%E5%A4%A7%E7%B1%BB%20%C2%B7%20100%20%E5%B0%8F%E7%B1%BB-44403c?style=flat-square&labelColor=181614" alt="14 大类 · 100 小类">
     <img src="https://img.shields.io/badge/Status-%E6%8C%81%E7%BB%AD%E6%9B%B4%E6%96%B0-44403c?style=flat-square&labelColor=181614" alt="持续更新">
     <a href="https://linux.do"><img src="https://img.shields.io/badge/LINUX%20DO-%E5%BC%80%E6%BA%90%E7%A4%BE%E5%8C%BA-F5B041.svg?style=flat-square&labelColor=181614" alt="LINUX DO" /></a>
@@ -39,7 +39,7 @@
 </p>
 
 <p align="center">
-  <sub>收录 27,035 条 AI 图像与完整可复制提示词，统一按 14 个内容大类、100 种小类整理，支持按模型筛选、首屏随机漫游与一键复制。</sub>
+  <sub>收录 27,036 条 AI 图像与完整可复制提示词，统一按 14 个内容大类、100 种小类整理，支持按模型筛选、首屏随机漫游与一键复制。</sub>
 </p>
 
 ---
@@ -65,7 +65,7 @@
     <td align="center" width="14.2%"><a href="https://lukaizj.github.io/prompt-gallery/site/index.html?cat=%E9%9A%8F%E6%89%8B%E6%8B%8D"><b>随手拍</b></a><br><sub>2,085</sub></td>
     <td align="center" width="14.2%"><a href="https://lukaizj.github.io/prompt-gallery/site/index.html?cat=%E6%8F%92%E7%94%BB%E8%89%BA%E6%9C%AF"><b>插画艺术</b></a><br><sub>1,976</sub></td>
     <td align="center" width="14.2%"><a href="https://lukaizj.github.io/prompt-gallery/site/index.html?cat=%E5%8A%A8%E6%BC%AB%E4%BA%8C%E6%AC%A1%E5%85%83"><b>动漫二次元</b></a><br><sub>1,875</sub></td>
-    <td align="center" width="14.2%"><a href="https://lukaizj.github.io/prompt-gallery/site/index.html?cat=%E6%80%A7%E6%84%9F%E5%86%99%E7%9C%9F"><b>性感写真</b></a><br><sub>1,539</sub></td>
+    <td align="center" width="14.2%"><a href="https://lukaizj.github.io/prompt-gallery/site/index.html?cat=%E6%80%A7%E6%84%9F%E5%86%99%E7%9C%9F"><b>性感写真</b></a><br><sub>1,540</sub></td>
     <td align="center" width="14.2%"><a href="https://lukaizj.github.io/prompt-gallery/site/index.html?cat=%E4%BA%A7%E5%93%81%E7%94%B5%E5%95%86"><b>产品电商</b></a><br><sub>763</sub></td>
   </tr>
   <tr>
@@ -78,7 +78,7 @@
     <td align="center"><a href="https://lukaizj.github.io/prompt-gallery/site/index.html?cat=%E5%85%B6%E4%BB%96"><b>其他</b></a><br><sub>2,376</sub></td>
   </tr>
   <tr>
-    <td align="center" colspan="7"><a href="https://lukaizj.github.io/prompt-gallery/"><b>浏览全部作品 ↗</b></a> <sub>27,035</sub></td>
+    <td align="center" colspan="7"><a href="https://lukaizj.github.io/prompt-gallery/"><b>浏览全部作品 ↗</b></a> <sub>27,036</sub></td>
   </tr>
 </table>
 
@@ -88,10 +88,10 @@
 
 | 路径 | 说明 |
 | :--- | :--- |
-| [`data/works.json`](data/works.json) | 精选原库 7,563 条作品的完整元数据与提示词 |
+| [`data/works.json`](data/works.json) | 精选原库 7,564 条作品的完整元数据与提示词 |
 | [`data/by-category/`](data/by-category/) | 精选原库按大类拆分的独立 JSON（如 `poster.json`、`styles.json`、`product.json`） |
-| [`data/catalog.csv`](data/catalog.csv) | 全量 27,035 条轻量目录清单（标题、分类、模型、日期等），适合表格检索与统计 |
-| [`items/`](items/) | 精选原库 7,563 条按 ID 拆分的单条 `.json` 与 `.txt` 纯文本提示词 |
+| [`data/catalog.csv`](data/catalog.csv) | 全量 27,036 条轻量目录清单（标题、分类、模型、日期等），适合表格检索与统计 |
+| [`items/`](items/) | 精选原库 7,564 条按 ID 拆分的单条 `.json` 与 `.txt` 纯文本提示词 |
 | [原图 Release（全量 27,035 张）](https://github.com/lukaizj/prompt-gallery/releases) | 全库完整高分辨率原图归档（[第一期 7,563 张](https://github.com/lukaizj/prompt-gallery/releases/tag/originals-2026-12-24) + [第二期 19,472 张](https://github.com/lukaizj/prompt-gallery/releases/tag/originals-2026-12-29)，含 SHA256 校验） |
 
 ## 本地运行
